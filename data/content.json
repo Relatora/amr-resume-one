@@ -154,7 +154,30 @@
         "Vue.js",
         "TypeScript",
         "REST APIs",
-        "GraphQL"
+        "GraphQL",
+        "React",
+        "Next.js",
+        "Node.js",
+        "Redux",
+        "TanStack Query",
+        "ASP.NET Core and EF Core"
+      ]
+    },
+    {
+      "id": "frontend",
+      "category": "Frontend & Mobile",
+      "items": [
+        "React Native (Expo)",
+        "Flutter / Dart",
+        "Android and iOS development",
+        "Svelte",
+        "SolidJS",
+        "Gatsby",
+        "Tailwind CSS",
+        "HTML5 / CSS3",
+        "GSAP",
+        "RxJS",
+        "jQuery"
       ]
     },
     {
@@ -163,9 +186,12 @@
       "items": [
         "Microservices",
         "Distributed and event-driven systems",
-        "Real-time IoT (MQTT, Modbus, WebSocket)",
+        "Real-time IoT (MQTT, Modbus, WebSocket, Raspberry Pi)",
         "Secured API design",
-        "Cloud infrastructure design"
+        "Cloud infrastructure design",
+        "Kafka and the transactional outbox",
+        "Real-time updates (SignalR, server-sent events)",
+        "Offline-first sync"
       ]
     },
     {
@@ -180,8 +206,14 @@
         "Retrieval-augmented generation (RAG)",
         "Prompt engineering",
         "Multi-agent coding with Claude Code",
-        "Local LLMs",
-        "Predictive modeling"
+        "Local LLMs (Ollama)",
+        "Predictive modeling",
+        "Multi-agent orchestration",
+        "Hybrid search (vector, keyword, rank fusion)",
+        "Retrieval evals (hit@k, MRR)",
+        "Structured output",
+        "AI guardrails (PII masking, citations)",
+        "Microsoft.Extensions.AI"
       ]
     },
     {
@@ -232,7 +264,14 @@
         "Gitea (self-hosted)",
         "Jest",
         "Cypress",
-        "Playwright"
+        "Playwright",
+        "GitHub Actions",
+        ".NET Aspire",
+        "OpenTelemetry",
+        "xUnit and Testcontainers",
+        "Pest",
+        "Vitest",
+        "Git and bash"
       ]
     },
     {
@@ -249,7 +288,11 @@
         "Grafana",
         "Redis",
         "Supabase",
-        "Vector databases"
+        "Vector databases",
+        "pgvector",
+        "Redis vector search",
+        "MariaDB",
+        "Firebase"
       ]
     },
     {
@@ -290,6 +333,21 @@
     }
   ],
   "projects": [
+    {
+      "id": "truckroll-ai",
+      "name": "Truckroll",
+      "tagline": "A field-service CRM that dispatches by the rules and answers with sources.",
+      "tags": [
+        "ASP.NET Core",
+        "Next.js",
+        "Kafka",
+        "MCP server"
+      ],
+      "repo": "https://github.com/Relatora/truckroll-ai",
+      "live": "",
+      "image": "/projects/truckroll-ai.webp",
+      "imageAlt": "The dispatch board: technicians and jobs on a map of Guelph, with each technician's day in lanes below"
+    },
     {
       "id": "showroom-ai",
       "name": "Showroom AI",
