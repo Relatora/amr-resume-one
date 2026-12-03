@@ -54,7 +54,7 @@
         "Implemented the secured, read-only Azure API behind the agent (Entra ID OAuth), exposing curated MongoDB aggregation views as LLM tools, so the model never writes raw database queries.",
         "Developed a C# WinForms data logger and controller that charts live voltage, current, temperature, and flow and actuates hardware; now migrating it to React and .NET Core.",
         "Set up CI/CD with Jenkins and GitHub webhooks for all web apps, Terraform provisioning, and a self-hosted Gitea server on the internal network; own unit, regression, and end-to-end testing.",
-        "Lead the engineering team, owning hiring, performance reviews, and delivery, and coordinate with leadership and the testing, fabrication, hardware, firmware, HR, and finance teams.",
+        "Lead the software engineering team, owning hiring, performance reviews, and delivery, and coordinate with leadership and the testing, fabrication, hardware, firmware, HR, and finance teams.",
         "Created the data-cleaning pipeline feeding Monolith AI's platform, whose predictive models for experiments and chemical reactions replaced many physical tests and cut costs by 32%."
       ]
     },
@@ -77,12 +77,12 @@
       "title": "Professor (Part-Time)",
       "org": "Lambton College",
       "start": "2021",
-      "end": "Present",
+      "end": "2023",
       "type": "Part Time",
-      "summary": "Teaching front-end web development.",
+      "summary": "Taught front-end web development.",
       "bullets": [
-        "Teach Front-End Web Development I (HTML5, CSS3) and II (JavaScript, jQuery, Vue, React).",
-        "Supervise co-op students."
+        "Taught Front-End Web Development I (HTML5, CSS3) and II (JavaScript, jQuery, Vue, React).",
+        "Supervised co-op students."
       ]
     },
     {
