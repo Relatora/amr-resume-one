@@ -69,6 +69,7 @@
       "bullets": [
         "Contributed to SHORE, built with React, Node.js, and PostgreSQL on AWS (API Gateway, EC2, Elastic Beanstalk, S3, IAM, CloudTrail).",
         "Directed cross-functional teams across the full project lifecycle, maintained the backlog, and prioritized work across simultaneous development and deployment projects.",
+        "Developed and peer-reviewed code across multiple projects, identifying obstacles early and proposing solutions.",
         "Set up Docker-based development environments and web deployments."
       ]
     },
@@ -92,7 +93,7 @@
       "start": "2020",
       "end": "2021",
       "type": "Full Time",
-      "summary": "Digital signage platform used by clients such as Canadian Tire.",
+      "summary": "Worked in the team behind a digital signage platform used by clients such as Canadian Tire to control media across their branches.",
       "bullets": [
         "Authored most of the Laravel backend of the digital signage management portal (Laravel, Vue, MySQL), which manages content across clients down to individual screens.",
         "Built the Electron content editor that composes what each screen shows (images, videos, widgets) from the Laravel server's payload.",
@@ -125,7 +126,20 @@
       "bullets": [
         "Engineered an IoT solution for Just Vertical: a Flutter app over WebSocket to an AWS Lambda microservice, bridging to a Quasar/Electron (Vue.js) app on Raspberry Pi units for irrigation and lighting automation.",
         "Delivered a MERN-stack operations system for Procor (railcar operations).",
-        "Built a Raspberry Pi 4 digital signage player for Eye-Look Media, which led to their hiring me."
+        "Built a microservices-based Raspberry Pi 4 signage player for Eye-Look Media that renders each screen from a server payload, honoring its date and time rules; the work led to Eye-Look Media hiring me.",
+        "Developed key components, as part of a team, for a professional hockey team's React Native mobile app."
+      ]
+    },
+    {
+      "id": "tertec",
+      "title": "Software Developer (Contract)",
+      "org": "Tertec",
+      "start": "2019",
+      "end": "2019",
+      "type": "Contract",
+      "summary": "Internet of Things (IoT) project.",
+      "bullets": [
+        "Built interactive drag-and-drop components for an IoT project with Vue.js, D3.js, and Rete.js."
       ]
     },
     {
