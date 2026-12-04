@@ -106,11 +106,12 @@
       "start": "2020",
       "end": "2020",
       "type": "Co-op",
-      "summary": "Member of the development team on patient booking, scheduling, and the Oscar EMR electronic medical records system.",
+      "summary": "Patient booking, SMS scheduling, and the Oscar EMR electronic medical records system.",
       "bullets": [
-        "Worked in the development team on a patient online-booking frontend (React, React Hooks, RxJS, TypeScript).",
-        "Integrated Twilio SMS webhooks into a Go backend with PostgreSQL migrations.",
-        "Fixed bugs and added features to Oscar EMR in Java and JSP."
+        "Configured a complex development environment on Linux.",
+        "Worked in the team that built the patient online-booking frontend (React, React Hooks, RxJS, TypeScript), creating endpoints and numerous components.",
+        "Integrated Twilio SMS webhooks into the scheduler backend in Go, with the matching PostgreSQL migrations.",
+        "Fixed bugs and added features to Oscar EMR using Java, JSP, CSS, MariaDB, and JavaScript."
       ]
     },
     {
