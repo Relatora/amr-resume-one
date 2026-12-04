@@ -43,18 +43,18 @@
       "title": "Senior Software Engineering Lead",
       "org": "AlumaPower",
       "start": "2022",
-      "end": "2026",
+      "end": "Present",
       "type": "Full Time",
-      "summary": "Led software engineering for a venture-backed clean-energy company: cloud architecture on Azure, company-wide web applications, real-time IoT, and AI agents.",
+      "summary": "Leading software engineering for a venture-backed clean-energy company: cloud architecture on Azure, company-wide web applications, real-time IoT, and AI agents.",
       "bullets": [
         "Engineered a real-time IoT data pipeline: hardware boards publish MQTT messages to Azure Web Apps that decode and normalize multi-sensor readings onto shared timestamps, feeding Kusto (Grafana dashboards), MongoDB, and a live client that charts telemetry and starts/stops fans and motors.",
         "Built the company's analytics platform, turning operational logs and test-technician experiment data into the KPIs behind company decisions and reports, with Docker-hosted Redis caching large queries.",
         "Architected a company-wide MERN suite behind one authentication gateway, spanning QMS, SCM, HR, assets, quality data, fabrication, and ticketing, saving thousands of hours.",
         "Delivered a Microsoft Copilot Studio agent running on Claude, used company-wide in Teams (thousands of questions a month), that answers QMS, NCR, ECR, purchasing, and KPI questions in seconds and flags recurring issues, bottlenecks, and failing equipment.",
         "Implemented the secured, read-only Azure API behind the agent (Entra ID OAuth), exposing curated MongoDB aggregation views as LLM tools, so the model never writes raw database queries.",
-        "Developed a C# WinForms data logger and controller that charts live voltage, current, temperature, and flow and actuates hardware; began migrating it to React and .NET Core.",
-        "Set up CI/CD with Jenkins and GitHub webhooks for all web apps, Terraform provisioning, and a self-hosted Gitea server on the internal network; owned unit, regression, and end-to-end testing.",
-        "Led the software engineering team, owning hiring, performance reviews, and delivery, and coordinated with leadership and the testing, fabrication, hardware, firmware, HR, and finance teams.",
+        "Developed a C# WinForms data logger and controller that charts live voltage, current, temperature, and flow and actuates hardware; now migrating it to React and .NET Core.",
+        "Set up CI/CD with Jenkins and GitHub webhooks for all web apps, Terraform provisioning, and a self-hosted Gitea server on the internal network; own unit, regression, and end-to-end testing.",
+        "Lead the software engineering team, owning hiring, performance reviews, and delivery, and coordinate with leadership and the testing, fabrication, hardware, firmware, HR, and finance teams.",
         "Created the data-cleaning pipeline feeding Monolith AI's platform, whose predictive models for experiments and chemical reactions replaced many physical tests and cut costs by 32%."
       ]
     },
