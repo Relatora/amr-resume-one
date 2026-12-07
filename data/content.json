@@ -5,6 +5,11 @@
     "email": "relatora@gmail.com",
     "resumes": [
       {
+        "id": "senior-software-engineer",
+        "label": "Senior Software Engineer (general)",
+        "file": "Amr_Abdallah_Resume_Senior_Software_Engineer.pdf"
+      },
+      {
         "id": "solutions-architect",
         "label": "Solutions Architect",
         "file": "Amr_Abdallah_Resume_Solutions_Architect.pdf"
