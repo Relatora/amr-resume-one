@@ -355,6 +355,21 @@
   ],
   "projects": [
     {
+      "id": "holdfast",
+      "name": "Holdfast",
+      "tagline": "An offline emergency map with GPS turn-by-turn navigation and routing on the phone.",
+      "tags": [
+        "Flutter",
+        "GPS navigation",
+        "Go",
+        "PostGIS"
+      ],
+      "repo": "https://github.com/Relatora/holdfast",
+      "live": "",
+      "image": "/projects/holdfast.webp",
+      "imageAlt": "Three phone screens: a walking route around hazards, turn-by-turn drive mode with a hazard alert, and nearby supplies on the map"
+    },
+    {
       "id": "truckroll-ai",
       "name": "Truckroll",
       "tagline": "A field-service CRM that dispatches by the rules and answers with sources.",
