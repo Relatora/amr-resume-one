@@ -1,7 +1,8 @@
 # Deploying
 
-The site is a Next.js app hosted on Vercel at
-[amr-resume-one.vercel.app](https://amr-resume-one.vercel.app/), built from the `main`
+The site is a Next.js app hosted on Vercel at [amr-abdallah.ca](https://amr-abdallah.ca/)
+(custom domain; `www` and plain http redirect to it, and the original
+[amr-resume-one.vercel.app](https://amr-resume-one.vercel.app/) address stays live), built from the `main`
 branch of [Relatora/amr-resume-one](https://github.com/Relatora/amr-resume-one).
 
 ## Normal deploy: push to `main`

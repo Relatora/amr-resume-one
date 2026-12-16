@@ -1,6 +1,6 @@
 # Amr Abdallah - Personal Resume Website
 
-The interactive resume of **Amr Abdallah**, Senior Software Engineering Lead at AlumaPower - [live](https://amr-resume-one.vercel.app/).
+The interactive resume of **Amr Abdallah**, Senior Software Engineering Lead at AlumaPower - [live](https://amr-abdallah.ca/).
 
 I'm a solutions architect and full-stack engineer with 10+ years of hands-on engineering: real-time IoT telemetry on Azure, company-wide web applications behind a single authentication gateway, and a Copilot Studio agent over enterprise quality and supply-chain data. I lead a team of engineers and teach front-end development at Lambton College.
 
