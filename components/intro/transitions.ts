@@ -78,24 +78,6 @@ export const CUTS: Cut[] = [
   },
 ];
 
-// Phones get cuts made only of opacity and transforms, which the compositor
-// can run without repainting. Animated blurs and clip-paths over the whole
-// screen make mobile GPUs drop and tear frames, which reads as flicker.
-export const LITE_CUTS: Cut[] = [
-  {
-    name: "push",
-    initial: { opacity: 0, scale: 1.08 },
-    animate: { opacity: 1, scale: 1, transition: { duration: 0.4, ease: EXPO } },
-    exit: { opacity: 0, scale: 0.94, transition: { duration: 0.2, ease: "easeIn" } },
-  },
-  {
-    name: "slide",
-    initial: { opacity: 0, x: "18%" },
-    animate: { opacity: 1, x: "0%", transition: { duration: 0.4, ease: EXPO } },
-    exit: { opacity: 0, x: "-12%", transition: { duration: 0.2, ease: "easeIn" } },
-  },
-];
-
 // Reduced motion keeps the pacing but trades every cut for a quick
 // crossfade: no flashes, tears, zooms or wipes.
 export const FADE: Cut = {

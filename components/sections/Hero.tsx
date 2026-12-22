@@ -27,7 +27,8 @@ export default function Hero() {
         aria-hidden
         className="pointer-events-none absolute inset-0 transition-opacity duration-500 [.light_&]:hidden [mask-image:linear-gradient(to_bottom,black_0%,black_58%,transparent_96%)] [mask-repeat:no-repeat] [mask-size:100%_100%] [-webkit-mask-image:linear-gradient(to_bottom,black_0%,black_58%,transparent_96%)] [-webkit-mask-repeat:no-repeat] [-webkit-mask-size:100%_100%]"
       >
-        <div className="absolute -top-40 -left-40 h-[32rem] w-[32rem] rounded-full bg-teal-500/15 blur-3xl animate-blob" />
+        {/* Not on phones: it would lie over the black hole and tint it. */}
+        <div className="absolute -top-40 -left-40 hidden h-[32rem] w-[32rem] rounded-full bg-teal-500/15 blur-3xl animate-blob md:block" />
         <div className="absolute top-1/4 -right-32 h-[28rem] w-[28rem] rounded-full bg-violet-500/15 blur-3xl animate-blob-slow" />
         <div className="absolute bottom-24 left-1/4 h-96 w-96 rounded-full bg-amber-500/12 blur-3xl animate-blob" />
       </div>
@@ -38,7 +39,8 @@ export default function Hero() {
         variants={stagger}
         initial="hidden"
         animate="show"
-        className="relative mx-auto w-full max-w-5xl px-4 py-24 sm:px-6"
+        // On phones the extra room on top is where the black hole sits.
+        className="relative mx-auto w-full max-w-5xl px-4 pb-16 pt-40 sm:px-6 md:py-24"
       >
         <motion.p
           variants={fadeUp}
@@ -56,7 +58,7 @@ export default function Hero() {
 
         <motion.p
           variants={fadeUp}
-          className="font-display mt-4 text-xl font-semibold text-ink-dim sm:text-2xl"
+          className="font-display mt-4 text-xl font-semibold text-ink-dim max-md:text-ink sm:text-2xl"
         >
           {personal.title}
         </motion.p>

@@ -75,6 +75,10 @@ body {
   background: var(--color-canvas);
   color: var(--color-ink);
   font-family: var(--font-sans), system-ui, sans-serif;
+  /* Smooth-scroll browser extensions bounce the page at its ends by moving
+     <body>. A transform there makes every fixed layer attach to the page
+     instead of the screen: the header vanishes and the sky stretches. */
+  transform: none !important;
 }
 
 .font-display {
@@ -329,13 +333,34 @@ html.intro-pending body::before {
   position: fixed;
   inset: 0;
   z-index: 69;
-  background: #04060d;
+  background: var(--color-canvas);
   animation: intro-uncover 0.3s linear 6s forwards;
 }
 @keyframes intro-uncover {
   to {
     opacity: 0;
     visibility: hidden;
+  }
+}
+/* The sheet itself (PhoneIntro.tsx). It is one opaque layer that only ever
+   slides, and it takes the touches, so the page cannot scroll under it. */
+.phone-intro {
+  touch-action: none;
+  transition: transform 0.6s cubic-bezier(0.7, 0, 0.3, 1);
+  will-change: transform;
+}
+.phone-intro[data-lifting] {
+  transform: translateY(-100%);
+}
+@keyframes phone-intro-rise {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .phone-intro-rise {
+    animation: phone-intro-rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
   }
 }
 html.intro-covers :is(.animate-blob, .animate-blob-slow, .gradient-text),

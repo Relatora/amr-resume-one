@@ -15,7 +15,7 @@
   meta.content = root.classList.contains("light") ? "#f5f7fc" : "#070b15";
   document.head.appendChild(meta);
 
-  // Same conditions as IntroProvider, and the same query as ProjectIntro.
+  // Same conditions and media query as IntroProvider.
   var seen = false;
   try {
     seen = !!sessionStorage.getItem("resume-intro-seen");

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { placeHole } from "@/components/space/placement";
+import { arrivingHole, introIsOpen, placeHole } from "@/components/space/placement";
 
 interface Star {
   x: number;
@@ -90,6 +90,7 @@ export default function Galaxy() {
     let prevT = -1; // for a real delta time, so motion is frame-rate independent
     let raf = 0;
     let warp = 0;
+    let arrival = 0; // seconds into the hole's arrival
     let scrollAccum = 0;
     let lastScrollY = window.scrollY;
 
@@ -635,12 +636,15 @@ export default function Galaxy() {
       spriteCtx.putImageData(spriteImg, 0, 0);
     };
 
+    const holeNow = () => (reduced ? placeHole(width, height) : arrivingHole(width, height, arrival));
+
     const drawBlackHole = (t: number) => {
-      const { x: cx, y: cy, r } = placeHole(width, height);
+      const { x: cx, y: cy, r } = holeNow();
+      const full = placeHole(width, height).r;
       // the sprite scales cleanly on blit, so rebuild only on large jumps
-      if (!sprite || r > spriteR * 1.3 || r < spriteR * 0.5) {
-        buildGargantua(r);
-        spriteR = r;
+      if (!sprite || full > spriteR * 1.3 || full < spriteR * 0.5) {
+        buildGargantua(full);
+        spriteR = full;
       }
       if (!sprite) return;
       // refresh the flowing gas at ~30fps; the blit itself runs every frame
@@ -703,6 +707,7 @@ export default function Galaxy() {
 
       // warp factor follows scroll velocity, easing back to rest
       if (animate) {
+        if (!introIsOpen()) arrival += dt;
         const target = Math.min(scrollAccum * 0.6, 36);
         scrollAccum = 0;
         warp += (target - warp) * 0.16;
@@ -721,7 +726,7 @@ export default function Galaxy() {
       const warpCy = height * 0.45;
       const maxDist = Math.hypot(warpCx, warpCy);
       // stars vanish behind the event horizon
-      const { x: bhX, y: bhY, r: bhR } = placeHole(width, height);
+      const { x: bhX, y: bhY, r: bhR } = holeNow();
       // Parallax: a star's drawn y is offset by the scroll position scaled by
       // its depth, so near stars sweep past while the far field barely moves.
       // Everything that positions a star must go through this, or the

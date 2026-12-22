@@ -44,6 +44,10 @@ export default function Contact() {
           © {new Date().getFullYear()} {personal.name} · Built with Next.js,
           Tailwind & Framer Motion
         </p>
+        {/* Which build this is, to tell at a glance whether a deploy is live. */}
+        <p className="mt-2 font-mono text-xs text-ink-dim">
+          v{process.env.APP_VERSION} · {process.env.APP_COMMIT} · {process.env.APP_BUILT}
+        </p>
       </motion.div>
       {/* The page ends at sea in the light theme: the paper sun sinks to
           set behind these waves as the visitor reaches the bottom. */}

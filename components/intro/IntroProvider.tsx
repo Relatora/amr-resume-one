@@ -9,11 +9,16 @@ import {
 } from "react";
 import { useContent } from "@/components/providers/ContentProvider";
 import ProjectIntro from "@/components/intro/ProjectIntro";
+import PhoneIntro from "@/components/intro/PhoneIntro";
 
 // The intro plays on the first page load of a browser session. sessionStorage
 // (not localStorage) is the point: a returning visitor in a new session sees
 // it once more, but reloading or navigating back within a visit does not.
 const SEEN_KEY = "resume-intro-seen";
+
+// Phones and tablets get PhoneIntro instead of the ad-style spot. Keep the
+// query in step with public/theme-init.js, which covers the page before it.
+const PHONE_QUERY = "(pointer: coarse), (max-width: 767px)";
 
 interface IntroContextValue {
   open: boolean;
@@ -40,8 +45,18 @@ function markSeen(): boolean {
 export function IntroProvider({ children }: { children: React.ReactNode }) {
   const { content } = useContent();
   const projects = content.projects ?? [];
+  const brand = content.personal.name.split(" ")[0];
   const [open, setOpen] = useState(false);
+  const [phone, setPhone] = useState(false);
   const [landings, setLandings] = useState(0);
+
+  const play = useCallback(() => {
+    // Set here rather than in an effect: the black hole must not start its
+    // arrival in the frames before the intro renders.
+    document.documentElement.classList.add("intro-open");
+    setPhone(window.matchMedia(PHONE_QUERY).matches);
+    setOpen(true);
+  }, []);
 
   // Autoplay once, after hydration. Skipped for deep links (/#contact): that
   // visitor came for a specific section and an intro would be in the way.
@@ -53,15 +68,15 @@ export function IntroProvider({ children }: { children: React.ReactNode }) {
     // Runs post-hydration on purpose: the server cannot know whether this
     // session has already seen the intro.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (markSeen()) setOpen(true);
+    if (markSeen()) play();
     // Two frames on, the intro itself has painted and the cover can go.
     requestAnimationFrame(() => requestAnimationFrame(uncover));
     // Only on mount: editing projects later must not restart the spot.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const play = useCallback(() => setOpen(true), []);
   const close = useCallback(() => {
+    document.documentElement.classList.remove("intro-open");
     setOpen(false);
     setLandings((n) => n + 1);
   }, []);
@@ -70,11 +85,14 @@ export function IntroProvider({ children }: { children: React.ReactNode }) {
     <IntroContext.Provider value={{ open, play, landings }}>
       {children}
       <ProjectIntro
-        open={open && projects.length > 0}
+        open={open && !phone && projects.length > 0}
         projects={projects}
-        brand={content.personal.name.split(" ")[0]}
+        brand={brand}
         onClose={close}
       />
+      {open && phone && projects.length > 0 && (
+        <PhoneIntro projects={projects} brand={brand} onClose={close} />
+      )}
     </IntroContext.Provider>
   );
 }

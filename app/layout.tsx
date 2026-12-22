@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Anton, Geist, Geist_Mono, Sora } from "next/font/google";
-import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import content from "@/data/content.json";
@@ -41,9 +40,14 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} ${sora.variable} ${anton.variable} h-full antialiased`}
     >
+      <head>
+        {/* Applies the saved theme and covers the page for the phone intro.
+            It has to block: next/script's beforeInteractive runs before
+            hydration but after the first paint, which shows as a flash. */}
+        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+        <script src="/theme-init.js" />
+      </head>
       <body suppressHydrationWarning className="min-h-full flex flex-col">
-        {/* Applies the saved theme before hydration, to avoid a flash */}
-        <Script src="/theme-init.js" strategy="beforeInteractive" />
         {children}
         {/* Cookieless page-view analytics. Only sends anything from a Vercel
             production deployment, so local development stays silent. */}

@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { GAS_FRAG, SKY_FRAG, VERT } from "./shaders";
 import { mapSize, traceDisk } from "./gargantua";
 import { SPACE_FEATURES as F } from "./flags";
-import { COMPACT_WIDTH, placeHole } from "./placement";
+import { COMPACT_WIDTH, arrivingHole, introIsOpen, placeHole } from "./placement";
 
 // The dark theme's sky on the GPU: stars, the Milky Way, nebula gas and the
 // black hole in one WebGL2 scene, so the hole can lens everything behind
@@ -164,6 +164,10 @@ export default function SpaceGL({ onFail }: { onFail: () => void }) {
     let travel = 0;
     let roll = 0;
     let lastT = -1;
+    // Seconds into the hole's arrival. It counts drawn time, so a slow frame
+    // stretches the move instead of skipping part of it.
+    let arrival = 0;
+    let waited = 0;
     const onScroll = () => {
       scrollY = window.scrollY;
       fade();
@@ -180,6 +184,12 @@ export default function SpaceGL({ onFail }: { onFail: () => void }) {
         const dy = scrollY - lastY;
         const dt = lastT < 0 ? 0 : Math.min(0.05, Math.max(0, t - lastT)); // no jump after a hidden tab
         lastT = t;
+        // Set off once the intro is gone and the disk is traced, or after a
+        // few seconds without the disk if the trace is slow.
+        if (!introIsOpen()) {
+          waited += dt;
+          if (mapReady || waited > 3) arrival += dt;
+        }
         vel += (Math.min(3, Math.abs(dy) * 0.05) - vel) * 0.15;
         travel = (((travel + CRUISE * dt + dy * SCROLL_THRUST) % 1) + 1) % 1; // a big scroll up stays in [0, 1)
         roll = (roll + ROLL_RATE * dt + dy * ROLL_SCROLL) % (Math.PI * 2);
@@ -210,7 +220,7 @@ export default function SpaceGL({ onFail }: { onFail: () => void }) {
       gl.uniform1f(sky.u("uVel"), reduced ? 0 : vel);
       gl.uniform1f(sky.u("uTravel"), travel);
       gl.uniform1f(sky.u("uRoll"), roll);
-      const hole = placeHole(cssW, cssH);
+      const hole = reduced ? placeHole(cssW, cssH) : arrivingHole(cssW, cssH, arrival);
       gl.uniform3f(sky.u("uBH"), hole.x, hole.y, hole.r);
       gl.uniform1f(sky.u("uStars"), F.stars ? 1 : 0);
       gl.uniform1f(sky.u("uMilky"), F.milkyWay ? 1 : 0);
