@@ -46,7 +46,7 @@ export default function Contact() {
         </p>
         {/* Which build this is, to tell at a glance whether a deploy is live. */}
         <p className="mt-2 font-mono text-xs text-ink-dim">
-          v{process.env.APP_VERSION} · {process.env.APP_COMMIT} · {process.env.APP_BUILT}
+          v{process.env.APP_VERSION}
         </p>
       </motion.div>
       {/* The page ends at sea in the light theme: the paper sun sinks to
