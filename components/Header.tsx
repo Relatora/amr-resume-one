@@ -162,7 +162,7 @@ export default function Header() {
       initial={{ y: -64, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed inset-x-0 top-0 z-40 border-b border-line/60 bg-canvas/70 backdrop-blur-lg"
+      className="site-header fixed inset-x-0 top-0 z-40 border-b border-line/60 bg-canvas/70 backdrop-blur-lg"
     >
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
         <div className="flex items-center gap-3">

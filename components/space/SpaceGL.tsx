@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { GAS_FRAG, SKY_FRAG, VERT } from "./shaders";
 import { mapSize, traceDisk } from "./gargantua";
 import { SPACE_FEATURES as F } from "./flags";
+import { COMPACT_WIDTH, placeHole } from "./placement";
 
 // The dark theme's sky on the GPU: stars, the Milky Way, nebula gas and the
 // black hole in one WebGL2 scene, so the hole can lens everything behind
@@ -13,8 +14,6 @@ import { SPACE_FEATURES as F } from "./flags";
 // Calls onFail when WebGL2 is missing, a shader will not compile, or the
 // GPU context is lost, so the page falls back to the canvas galaxy.
 
-// Black hole placement: viewport fractions, the same as the canvas version.
-const BH = { fx: 0.78, fy: 0.3, fr: 0.11 };
 const GAS_DOWNSCALE = 4; // gas pass renders at a quarter of CSS resolution
 
 // The sense of flight: the page drifts forward through the stars on its
@@ -25,7 +24,9 @@ const SCROLL_THRUST = 0.00006; // cycles per pixel scrolled
 const ROLL_RATE = 0.012; // radians per second, about one turn in 9 minutes
 const ROLL_SCROLL = 0.00003; // extra roll per pixel scrolled
 const MAX_DPR = 2;
-
+// On phones the text runs over the sky, so the sky dims as the hero scrolls
+// away and the reading starts.
+const COMPACT_OPACITY = { hero: 0.85, reading: 0.45 };
 
 function compile(gl: WebGL2RenderingContext, vs: string, fs: string, label: string) {
   const make = (type: number, src: string) => {
@@ -111,7 +112,13 @@ export default function SpaceGL({ onFail }: { onFail: () => void }) {
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, gasTex, 0);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       requestTrace();
+      fade();
       if (reduced) draw(0);
+    };
+    const fade = () => {
+      const past = Math.min(1, window.scrollY / (cssH * 0.6));
+      const { hero, reading } = COMPACT_OPACITY;
+      canvas.style.opacity = cssW < COMPACT_WIDTH ? (hero + (reading - hero) * past).toFixed(3) : "";
     };
 
     // ---- disk trace --------------------------------------------------------
@@ -135,7 +142,7 @@ export default function SpaceGL({ onFail }: { onFail: () => void }) {
       worker = null; // no worker support: trace on the main thread, small
     }
     const requestTrace = () => {
-      const R = Math.min(cssW, cssH) * BH.fr;
+      const R = placeHole(cssW, cssH).r;
       if (tracedFor && R < tracedFor * 1.3 && R > tracedFor * 0.6) return;
       tracedFor = R;
       const quick = mapSize(R, 0.6);
@@ -159,6 +166,7 @@ export default function SpaceGL({ onFail }: { onFail: () => void }) {
     let lastT = -1;
     const onScroll = () => {
       scrollY = window.scrollY;
+      fade();
       if (reduced) draw(0);
     };
 
@@ -202,7 +210,8 @@ export default function SpaceGL({ onFail }: { onFail: () => void }) {
       gl.uniform1f(sky.u("uVel"), reduced ? 0 : vel);
       gl.uniform1f(sky.u("uTravel"), travel);
       gl.uniform1f(sky.u("uRoll"), roll);
-      gl.uniform3f(sky.u("uBH"), cssW * BH.fx, cssH * BH.fy, Math.min(cssW, cssH) * BH.fr);
+      const hole = placeHole(cssW, cssH);
+      gl.uniform3f(sky.u("uBH"), hole.x, hole.y, hole.r);
       gl.uniform1f(sky.u("uStars"), F.stars ? 1 : 0);
       gl.uniform1f(sky.u("uMilky"), F.milkyWay ? 1 : 0);
       gl.uniform1f(sky.u("uHole"), F.hole ? 1 : 0);
@@ -227,7 +236,6 @@ export default function SpaceGL({ onFail }: { onFail: () => void }) {
     const loop = (now: number) => {
       const dt = now - lastFrame;
       lastFrame = now;
-      draw(now / 1000);
       frames++;
       if (dt > 26 && dt < 200) slow++;
       if (now - fpsWindow > 1000) {
@@ -239,12 +247,17 @@ export default function SpaceGL({ onFail }: { onFail: () => void }) {
         slow = 0;
         fpsWindow = now;
       }
+      // After the governor, never before: resizing clears the canvas, and a
+      // cleared canvas left undrawn shows as a one-frame blink.
+      draw(now / 1000);
       raf = requestAnimationFrame(loop);
     };
 
-    // Pause entirely while the light theme is showing.
+    // Pause entirely while the light theme is showing, or while the phone
+    // version of the intro covers the page.
+    const isCovered = () => document.documentElement.classList.contains("intro-covers");
     const onTheme = () => {
-      if (isLight()) {
+      if (isLight() || (isCovered() && !reduced)) {
         cancelAnimationFrame(raf);
         raf = 0;
       } else if (!raf && !reduced) {
@@ -289,7 +302,9 @@ export default function SpaceGL({ onFail }: { onFail: () => void }) {
   }, [onFail]);
 
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 z-0 [.light_&]:hidden">
+    <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-0 h-lvh [.light_&]:hidden">
+      {/* h-lvh, not inset-0: a mobile address bar sliding away would resize
+          the canvas mid-scroll and make the sky jump. */}
       {/* w/h-full is required: without CSS size a canvas renders at its
           pixel size and overflows on HiDPI displays */}
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />

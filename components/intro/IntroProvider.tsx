@@ -46,11 +46,16 @@ export function IntroProvider({ children }: { children: React.ReactNode }) {
   // Autoplay once, after hydration. Skipped for deep links (/#contact): that
   // visitor came for a specific section and an intro would be in the way.
   useEffect(() => {
-    if (projects.length === 0 || window.location.hash) return;
+    // The pre-paint cover from theme-init.js has done its job either way: the
+    // intro takes over from it in this same commit, or there is no intro.
+    const uncover = () => document.documentElement.classList.remove("intro-pending");
+    if (projects.length === 0 || window.location.hash) return uncover();
     // Runs post-hydration on purpose: the server cannot know whether this
     // session has already seen the intro.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (markSeen()) setOpen(true);
+    // Two frames on, the intro itself has painted and the cover can go.
+    requestAnimationFrame(() => requestAnimationFrame(uncover));
     // Only on mount: editing projects later must not restart the spot.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

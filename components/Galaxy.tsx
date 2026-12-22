@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { placeHole } from "@/components/space/placement";
 
 interface Star {
   x: number;
@@ -62,10 +63,6 @@ const NEBULAE: Nebula[] = [
 const FEATURES = {
   comets: false,
 };
-
-// Black hole placement/size as viewport fractions - shared between the
-// renderer and the star loop (stars behind the event horizon are occluded).
-const BH = { fx: 0.78, fy: 0.3, fr: 0.11 };
 
 // The dark theme's fallback sky, drawn on a 2D canvas: twinkling stars,
 // nebulas, comets, and a Gargantua-style black hole. Scrolling sends the
@@ -639,9 +636,7 @@ export default function Galaxy() {
     };
 
     const drawBlackHole = (t: number) => {
-      const cx = width * BH.fx;
-      const cy = height * BH.fy;
-      const r = Math.min(width, height) * BH.fr;
+      const { x: cx, y: cy, r } = placeHole(width, height);
       // the sprite scales cleanly on blit, so rebuild only on large jumps
       if (!sprite || r > spriteR * 1.3 || r < spriteR * 0.5) {
         buildGargantua(r);
@@ -726,9 +721,7 @@ export default function Galaxy() {
       const warpCy = height * 0.45;
       const maxDist = Math.hypot(warpCx, warpCy);
       // stars vanish behind the event horizon
-      const bhX = width * BH.fx;
-      const bhY = height * BH.fy;
-      const bhR = Math.min(width, height) * BH.fr;
+      const { x: bhX, y: bhY, r: bhR } = placeHole(width, height);
       // Parallax: a star's drawn y is offset by the scroll position scaled by
       // its depth, so near stars sweep past while the far field barely moves.
       // Everything that positions a star must go through this, or the
@@ -809,7 +802,7 @@ export default function Galaxy() {
   }, []);
 
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 z-0">
+    <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-0 h-lvh">
       {/* w/h-full is required: without CSS size a canvas renders at its
           intrinsic (DPR-scaled) pixel size and overflows on HiDPI displays */}
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />

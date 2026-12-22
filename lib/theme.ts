@@ -19,6 +19,9 @@ export function useTheme() {
   const toggle = useCallback(() => {
     const next = !document.documentElement.classList.contains("light");
     document.documentElement.classList.toggle("light", next);
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", next ? "#f5f7fc" : "#070b15");
     try {
       localStorage.setItem(THEME_KEY, next ? "light" : "dark");
     } catch {

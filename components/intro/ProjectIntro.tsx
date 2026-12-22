@@ -13,7 +13,7 @@ import {
   type MotionValue,
 } from "framer-motion";
 import type { ProjectEntry } from "@/lib/types";
-import { CUTS, EXPO, FADE, accentAt } from "@/components/intro/transitions";
+import { CUTS, EXPO, FADE, LITE_CUTS, accentAt } from "@/components/intro/transitions";
 
 // The intro is cut like a short ad: a cold open, one beat per project, and an
 // outro where the cards fly into the header's replay button. Every beat hangs
@@ -28,6 +28,11 @@ const OUTRO_MS = 950;
 // visitor hammering the arrow keys). 400 ms keeps the spot at 2.5 flashes a
 // second at most, under the WCAG 2.3.1 limit of three.
 const MIN_FLASH_GAP_MS = 400;
+
+// Phones and tablets play a lighter version of the spot: same timing, but no
+// flash frames, animated blurs, clip-paths or backdrop filters. Keep the query
+// in step with public/theme-init.js, which covers the page before the intro.
+const LITE_QUERY = "(pointer: coarse), (max-width: 767px)";
 
 type Segment =
   | { kind: "open"; start: number; end: number }
@@ -63,6 +68,8 @@ export default function ProjectIntro({ open, projects, brand, onClose }: Props) 
 
 function Spot({ projects, brand, onClose }: Omit<Props, "open">) {
   const reduce = useReducedMotion() ?? false;
+  // The spot only ever renders in the browser, so this can be read directly.
+  const [lite] = useState(() => window.matchMedia(LITE_QUERY).matches);
   const timeline = useMemo(() => buildTimeline(projects.length), [projects.length]);
   const total = timeline[timeline.length - 1].end;
 
@@ -152,6 +159,15 @@ function Spot({ projects, brand, onClose }: Omit<Props, "open">) {
   }, [finish, seek]);
 
   const current = timeline[seg];
+
+  // The light version sits on an opaque ground, so nothing behind it shows
+  // until the outro. Pausing the sky until then leaves the GPU to the spot.
+  const coversPage = lite && current.kind !== "outro";
+  useEffect(() => {
+    document.documentElement.classList.toggle("intro-covers", coversPage);
+    return () => document.documentElement.classList.remove("intro-covers");
+  }, [coversPage]);
+
   const hold = useCallback((on: boolean) => {
     if (held.current === on) return;
     held.current = on;
@@ -164,7 +180,9 @@ function Spot({ projects, brand, onClose }: Omit<Props, "open">) {
       aria-modal="true"
       aria-label="Project highlights"
       className="fixed inset-0 z-[70] overflow-hidden text-white"
-      initial={{ opacity: 0 }}
+      // On phones the page is already covered in the same colour before the
+      // first paint (see theme-init.js), so fading in would only show it.
+      initial={{ opacity: lite ? 1 : 0 }}
       animate={{ opacity: 1, transition: { duration: 0.2 } }}
       exit={{ opacity: 0, transition: { duration: 0.35 } }}
     >
@@ -175,7 +193,7 @@ function Spot({ projects, brand, onClose }: Omit<Props, "open">) {
       <motion.div
         aria-hidden
         onClick={finish}
-        className="absolute inset-0 bg-[#04060d]/95 backdrop-blur-md"
+        className={`absolute inset-0 ${lite ? "bg-[#04060d]" : "bg-[#04060d]/95 backdrop-blur-md"}`}
         animate={{ opacity: current.kind === "outro" ? 0.6 : 1 }}
         transition={{ duration: 0.6 }}
       />
@@ -183,13 +201,14 @@ function Spot({ projects, brand, onClose }: Omit<Props, "open">) {
 
       <div className="pointer-events-none absolute inset-0">
         <AnimatePresence>
-          {current.kind === "open" && <Opener key="open" brand={brand} reduce={reduce} />}
+          {current.kind === "open" && <Opener key="open" brand={brand} reduce={reduce} lite={lite} />}
           {current.kind === "project" && (
             <Slide
               key={projects[current.index].id}
               project={projects[current.index]}
               index={current.index}
               reduce={reduce}
+              lite={lite}
               onHold={hold}
             />
           )}
@@ -199,7 +218,7 @@ function Spot({ projects, brand, onClose }: Omit<Props, "open">) {
         </AnimatePresence>
       </div>
 
-      {!reduce && <Flash key={flash.id} color={flash.color} />}
+      {!reduce && !lite && <Flash key={flash.id} color={flash.color} />}
 
       <div className="absolute inset-x-0 top-0 z-30 flex items-center gap-4 px-4 pt-4 sm:px-8 sm:pt-6">
         <div className="flex flex-1 gap-1.5">
@@ -296,7 +315,9 @@ function Flash({ color }: { color: string }) {
 
 // Cold open: a line draws across, the title slams in from wide tracking, and
 // on exit it splits into a top and bottom half that fly apart.
-function Opener({ brand, reduce }: { brand: string; reduce: boolean }) {
+// Phones move one plain copy with opacity and scale instead: animating
+// letter-spacing and blur re-lays out and repaints the title every frame.
+function Opener({ brand, reduce, lite }: { brand: string; reduce: boolean; lite: boolean }) {
   const title = `Built by ${brand}`;
   const halves = [
     { clip: "inset(0 0 50% 0)", y: -36 },
@@ -315,10 +336,15 @@ function Opener({ brand, reduce }: { brand: string; reduce: boolean }) {
       />
       <div className="relative mt-6">
         {/* Invisible copy sets the size; the two clipped halves sit on it. */}
-        <h2 className="font-display invisible text-[clamp(2.5rem,8vw,6rem)] font-extrabold leading-none tracking-[-0.03em]">
+        <motion.h2
+          className={`font-display text-[clamp(2.5rem,8vw,6rem)] font-extrabold leading-none tracking-[-0.03em] ${lite ? "will-change-transform" : "invisible"}`}
+          initial={lite ? { opacity: 0, scale: reduce ? 1 : 1.12 } : false}
+          animate={lite ? { opacity: 1, scale: 1 } : undefined}
+          transition={{ duration: 0.5, delay: reduce ? 0 : 0.12, ease: EXPO }}
+        >
           {title}
-        </h2>
-        {halves.map((h, i) => (
+        </motion.h2>
+        {!lite && halves.map((h, i) => (
           <motion.span
             key={h.clip}
             aria-hidden={i > 0}
@@ -353,14 +379,17 @@ function Slide({
   project,
   index,
   reduce,
+  lite,
   onHold,
 }: {
   project: ProjectEntry;
   index: number;
   reduce: boolean;
+  lite: boolean;
   onHold: (on: boolean) => void;
 }) {
-  const cut = reduce ? FADE : CUTS[index % CUTS.length];
+  const cuts = lite ? LITE_CUTS : CUTS;
+  const cut = reduce ? FADE : cuts[index % cuts.length];
   const accent = accentAt(index);
   // An outgoing slide keeps rendering through its exit cut; it must not be
   // able to grab the hold for the slide that replaced it.
@@ -392,8 +421,8 @@ function Slide({
           <motion.div
             className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-white/15 bg-black"
             style={{ boxShadow: `0 40px 140px -30px ${accent}99, 0 0 0 1px ${accent}22` }}
-            initial={reduce ? false : { rotateX: 16, rotateY: -18, y: 40 }}
-            animate={reduce ? undefined : { rotateX: 5, rotateY: -4, y: 0 }}
+            initial={reduce || lite ? false : { rotateX: 16, rotateY: -18, y: 40 }}
+            animate={reduce || lite ? undefined : { rotateX: 5, rotateY: -4, y: 0 }}
             transition={{ duration: SLIDE_MS / 1000 + 0.3, ease: EXPO }}
           >
             {/* Ken Burns drift, plus a brightness spike that decays: the
@@ -401,9 +430,15 @@ function Slide({
             <motion.div
               className="absolute inset-0"
               initial={
-                reduce ? false : { scale: 1.2, x: "2%", filter: "brightness(2.2) saturate(1.4)" }
+                reduce
+                  ? false
+                  : { scale: 1.2, x: "2%", ...(lite ? {} : { filter: "brightness(2.2) saturate(1.4)" }) }
               }
-              animate={reduce ? undefined : { scale: 1.04, x: "-1%", filter: "brightness(1) saturate(1)" }}
+              animate={
+                reduce
+                  ? undefined
+                  : { scale: 1.04, x: "-1%", ...(lite ? {} : { filter: "brightness(1) saturate(1)" }) }
+              }
               transition={{
                 scale: { duration: 1.9, ease: "easeOut" },
                 x: { duration: 1.9, ease: "linear" },
@@ -423,7 +458,7 @@ function Slide({
               />
             </motion.div>
             {cut.glitch && <GlitchBands src={project.image} accent={accent} />}
-            {!reduce && (
+            {!reduce && !lite && (
               <motion.div
                 aria-hidden
                 className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent"
@@ -445,7 +480,19 @@ function Slide({
             aria-label={project.name}
             className="font-display text-[clamp(2.25rem,7vw,5.25rem)] font-extrabold leading-[0.95] tracking-[-0.035em]"
           >
-            <SlamText text={project.name} reduce={reduce} delay={0.15} />
+            {lite ? (
+              <motion.span
+                aria-hidden
+                className="inline-block will-change-transform"
+                initial={{ opacity: 0, y: reduce ? 0 : 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.12, duration: 0.4, ease: EXPO }}
+              >
+                {project.name}
+              </motion.span>
+            ) : (
+              <SlamText text={project.name} reduce={reduce} delay={0.15} />
+            )}
           </h2>
           <motion.p
             className="mt-3 max-w-xl text-base text-white/75 sm:text-lg"

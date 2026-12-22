@@ -87,7 +87,7 @@ export default function SkillsBoard({ groups, editControls }: SkillsBoardProps) 
                 onClick={() => pick(id)}
                 aria-pressed={on}
                 className={`relative cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition sm:text-sm ${
-                  on ? "border-transparent text-on-accent" : "border-line text-ink-dim hover:text-ink"
+                  on ? "border-transparent text-on-accent" : "skill-filter border-line text-ink-dim hover:text-ink"
                 }`}
               >
                 {on && (

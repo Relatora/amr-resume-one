@@ -115,7 +115,7 @@ export default function ShootingStars() {
   }, []);
 
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 z-0 [.light_&]:hidden">
+    <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-0 h-lvh [.light_&]:hidden">
       <canvas ref={ref} className="absolute inset-0 h-full w-full" />
     </div>
   );

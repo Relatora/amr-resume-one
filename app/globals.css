@@ -63,6 +63,12 @@ html.light {
 
 html {
   scroll-behavior: smooth;
+  /* Tells the browser which theme is showing, so form controls and scrollbars
+     match and Android's automatic dark mode leaves the page alone. */
+  color-scheme: dark;
+}
+html.light {
+  color-scheme: light;
 }
 
 body {
@@ -289,6 +295,53 @@ html.light .gradient-text {
 .sky-word-dark.sky-c3 { color: rgba(177, 160, 252, 1); }
 .sky-word-dark.sky-c4 { color: rgba(96, 165, 250, 0.875); }
 .sky-word-dark.sky-c5 { color: rgba(231, 236, 246, 0.75); }
+
+/* ---- Dark theme on phones ---- */
+
+/* On a narrow screen text always runs over the sky, so it gets brighter
+   secondary text, clearer outlines and a quieter backdrop. */
+@media (max-width: 767px) {
+  html:not(.light) {
+    --color-ink-dim: #bcc7d8;
+    --color-line: #33415e;
+  }
+  html:not(.light) .dot-grid {
+    display: none;
+  }
+  html:not(.light) .skill-filter {
+    background: color-mix(in oklab, var(--color-canvas) 75%, transparent);
+  }
+  /* A blur over the moving sky is recomputed every frame. */
+  html:not(.light) .site-header {
+    background: color-mix(in oklab, var(--color-canvas) 94%, transparent);
+    backdrop-filter: none;
+  }
+  .sky-layer-dark { opacity: 0.07; }
+  .sky-word-dark { font-size: 5.5rem; }
+}
+
+/* ---- Intro on phones ---- */
+
+/* Set by theme-init.js before the first paint, so the page never shows for a
+   moment before the intro. If scripts fail, the cover lifts by itself. */
+html.intro-pending body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 69;
+  background: #04060d;
+  animation: intro-uncover 0.3s linear 6s forwards;
+}
+@keyframes intro-uncover {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+html.intro-covers :is(.animate-blob, .animate-blob-slow, .gradient-text),
+html.intro-covers .replay-ring::before {
+  animation-play-state: paused;
+}
 
 /* The hero name, cut from paper in the light theme: a thin white edge
    lifts it off whatever passes behind it (sky or cloud), and a soft shadow
