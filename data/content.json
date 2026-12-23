@@ -357,17 +357,18 @@
     {
       "id": "holdfast",
       "name": "Holdfast",
-      "tagline": "An offline emergency map with GPS turn-by-turn navigation and routing on the phone.",
+      "tagline": "An offline emergency map that says whether you are safe, then guides you out with GPS navigation.",
       "tags": [
         "Flutter",
         "GPS navigation",
+        "Android Auto",
         "Go",
         "PostGIS"
       ],
       "repo": "https://github.com/Relatora/holdfast",
       "live": "",
       "image": "/projects/holdfast.webp",
-      "imageAlt": "Three phone screens: a walking route around hazards, turn-by-turn drive mode with a hazard alert, and nearby supplies on the map"
+      "imageAlt": "Three phone screens: a red panel warning of lead dust where you are, an amber one with the drive that leads out of it, and turn-by-turn guidance on a tilted map once you are clear"
     },
     {
       "id": "truckroll-ai",
