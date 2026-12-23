@@ -337,13 +337,19 @@ html.intro-pending body::before {
   background: var(--color-canvas);
   animation: intro-uncover 0.3s linear 6s forwards;
 }
+/* The film (OrbitIntro.tsx) opens in space in both themes. */
+@media (prefers-reduced-motion: no-preference) {
+  html.intro-pending body::before {
+    background: #04060c;
+  }
+}
 @keyframes intro-uncover {
   to {
     opacity: 0;
     visibility: hidden;
   }
 }
-/* The sheet itself (PhoneIntro.tsx). It is one opaque layer that only ever
+/* The still sheet (StillIntro.tsx). It is one opaque layer that only ever
    slides, and it takes the touches, so the page cannot scroll under it. */
 .phone-intro {
   touch-action: none;

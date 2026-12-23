@@ -15,7 +15,7 @@ import { G } from "./gargantua";
 // page's dark background (and the faint sky keywords under it); only the
 // hole's shadow is opaque.
 
-const COMMON = /* glsl */ `#version 300 es
+export const COMMON = /* glsl */ `#version 300 es
 precision highp float;
 
 float hash12(vec2 p) {
@@ -112,19 +112,11 @@ void main() {
 
 const g = (v: number) => v.toFixed(4);
 
-export const SKY_FRAG = /* glsl */ `${COMMON}
-uniform vec2 uView;      // viewport, CSS px
-uniform float uDpr;      // device px per CSS px for this canvas
-uniform float uTime;
-uniform float uScroll;
-uniform float uVel;      // smoothed scroll speed, stretches stars
-uniform float uTravel;   // distance flown, in star-layer cycles
-uniform float uRoll;     // slow roll of the whole sky, radians
-uniform vec3 uBH;        // centre x, y and shadow radius, CSS px
-uniform float uStars, uMilky, uHole, uLens, uMapReady;
-uniform sampler2D uGas;  // pass 1
+// The black hole itself: shadow, disk, photon ring and glow, painted over
+// whatever is already in col. Needs COMMON. Shared with the phone intro.
+export const HOLE = /* glsl */ `
+uniform float uMapReady;
 uniform sampler2D uMap;  // traced disk geometry
-out vec4 frag;
 
 const float B_CRIT = ${g(G.B_CRIT)};
 const float B_SHADOW = ${g(G.B_SHADOW)};
@@ -135,6 +127,104 @@ const float HW = ${g(G.HW)};
 const float HH = ${g(G.HH)};
 const float FLOW = 24.0; // seconds per flow cycle (see below)
 
+// Hot gas colour by temperature: deep red, orange, gold, white, blue-white.
+vec3 gasTint(float t) {
+  vec3 c = mix(vec3(0.55, 0.10, 0.03), vec3(1.0, 0.42, 0.10), smoothstep(0.0, 0.3, t));
+  c = mix(c, vec3(1.0, 0.76, 0.40), smoothstep(0.3, 0.58, t));
+  c = mix(c, vec3(1.0, 0.95, 0.88), smoothstep(0.58, 0.82, t));
+  return mix(c, vec3(0.82, 0.88, 1.0), smoothstep(0.85, 1.0, t));
+}
+
+// d: offset from the centre in CSS px (y down). R: shadow radius in CSS px.
+void shadeHole(vec2 d, float R, float dpr, float t, inout vec3 col, inout float alpha) {
+  float unit = R / B_CRIT;              // CSS px per unit of M
+  vec2 l = rot(d, -ROLL);
+  vec2 s = vec2(l.x, -l.y) / unit;      // hole frame, y up
+  float b = length(s);
+  float pxw = 1.0 / (unit * dpr);      // one device pixel, in units of M
+
+  // Warm light spilled into the surrounding space.
+  float halo = exp(-max(0.0, b - B_SHADOW) / 3.2) * 0.10 + exp(-max(0.0, b - B_SHADOW) / 0.6) * 0.18;
+  col += vec3(1.0, 0.58, 0.30) * halo * (0.9 + 0.1 * sin(t * 0.8));
+
+  // The shadow: an exact circle, anti-aliased to a sub-pixel edge.
+  float cov = clamp(0.5 + (B_SHADOW - b) / pxw, 0.0, 1.0);
+  col *= 1.0 - cov;
+  alpha = cov;
+
+  // Disk gas, from the traced maps. The gas flows at the Keplerian rate,
+  // which shears any pattern without limit over time; two copies half a
+  // cycle apart are blended so each is reset while invisible, and the
+  // turbulence never smears into noise.
+  float E = 0.0;
+  float T = 0.0;
+  vec2 uv = vec2((s.x + HW) / (2.0 * HW), (HH - s.y) / (2.0 * HH));
+  if (uMapReady > 0.5 && uv.x > 0.0 && uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0) {
+    vec4 m = texture(uMap, uv);
+    float base = m.x;
+    if (base > 0.0005) {
+      float rr = max(m.y, R_IN);
+      float phi = atan(m.w, m.z);
+      float omega = 2.4 / pow(rr, 1.5);
+      float ph = fract(t / FLOW);
+      float tA = ph * FLOW, tB = fract(ph + 0.5) * FLOW;
+      float wA = 1.0 - abs(2.0 * ph - 1.0);
+      vec2 pa = vec2(cos(phi - omega * tA), sin(phi - omega * tA)) * rr;
+      vec2 pb = vec2(cos(phi - omega * tB), sin(phi - omega * tB)) * rr;
+      float na = fbm(pa * 1.25 + 3.0), nb = fbm(pb * 1.25 + 3.0);
+      float n = mix(nb, na, wA);
+      // streaks along the orbit, broken up by the turbulence
+      float streak = 0.72 + 0.28 * sin(rr * 10.0 + n * 6.0);
+      float turb = (0.25 + 1.45 * n) * streak;
+      // two hot spots riding the flow
+      float sa = max(0.0, cos(phi - 1.9 * omega * tA)), sb = max(0.0, cos(phi - 1.9 * omega * tB));
+      float spot = 0.5 * pow(mix(sb, sa, wA), 14.0);
+      E = base * turb * (1.0 + spot);
+      // Temperature: hotter inward, and Doppler-shifted, so the side
+      // coming toward us is bluer as well as brighter.
+      float dz = -cos(TILT) * cos(phi);
+      float beta = 0.5 * sqrt(R_IN / rr);
+      float dopp = 1.0 / (1.0 - beta * dz);
+      T = clamp(pow(R_IN / rr, 0.8) * 0.78 * dopp + 0.12 * n, 0.0, 1.0);
+    }
+  }
+
+  // Photon ring: light wrapped round the hole piles up at the critical
+  // curve. Analytic, thin, brighter on the approaching side, shimmering.
+  float dR = b - B_SHADOW;
+  float ring = 0.0;
+  if (dR > -pxw && dR < 1.2) {
+    float az = atan(s.y, s.x);
+    ring = 1.7 * exp(-max(dR, 0.0) / 0.055) * (1.0 - 0.45 * cos(az));
+    ring *= 0.82 + 0.18 * sin(3.0 * az - 2.77 * t);
+    ring *= smoothstep(-pxw, pxw, dR); // starts at the shadow edge
+  }
+
+  float v = 1.0 - exp(-(E + ring));
+  vec3 gas = gasTint(max(T, ring > 0.01 ? 0.75 : 0.0)) * (0.85 + 0.6 * v);
+  col = col * (1.0 - v) + gas * v;
+  alpha = alpha * (1.0 - v) + v;
+
+  // Bloom: a soft glow off the brightest gas, cheap and analytic.
+  float bloom = E * 0.12 + ring * 0.05;
+  col += gasTint(0.62) * bloom;
+}
+`;
+
+export const SKY_FRAG = /* glsl */ `${COMMON}
+uniform vec2 uView;      // viewport, CSS px
+uniform float uDpr;      // device px per CSS px for this canvas
+uniform float uTime;
+uniform float uScroll;
+uniform float uVel;      // smoothed scroll speed, stretches stars
+uniform float uTravel;   // distance flown, in star-layer cycles
+uniform float uRoll;     // slow roll of the whole sky, radians
+uniform vec3 uBH;        // centre x, y and shadow radius, CSS px
+uniform float uStars, uMilky, uHole, uLens;
+uniform sampler2D uGas;  // pass 1
+out vec4 frag;
+
+${HOLE}
 // Black-body-ish star colour, cool red through white to hot blue.
 vec3 starTint(float t) {
   vec3 c = mix(vec3(1.0, 0.62, 0.42), vec3(1.0, 0.86, 0.66), smoothstep(0.0, 0.3, t));
@@ -213,15 +303,6 @@ vec3 sky(vec2 q) {
   return col;
 }
 
-// Hot gas colour by temperature: deep red, orange, gold, white, blue-white.
-vec3 gasTint(float t) {
-  vec3 c = mix(vec3(0.55, 0.10, 0.03), vec3(1.0, 0.42, 0.10), smoothstep(0.0, 0.3, t));
-  c = mix(c, vec3(1.0, 0.76, 0.40), smoothstep(0.3, 0.58, t));
-  c = mix(c, vec3(1.0, 0.95, 0.88), smoothstep(0.58, 0.82, t));
-  return mix(c, vec3(0.82, 0.88, 1.0), smoothstep(0.85, 1.0, t));
-}
-
-
 void main() {
   // CSS px with y down, like the page
   vec2 p = vec2(gl_FragCoord.x, uView.y * uDpr - gl_FragCoord.y) / uDpr;
@@ -244,80 +325,7 @@ void main() {
   vec3 col = sky(q);
   float alpha = 0.0;
 
-  if (uHole > 0.5) {
-    float unit = R / B_CRIT;              // CSS px per unit of M
-    vec2 l = rot(d, -ROLL);
-    vec2 s = vec2(l.x, -l.y) / unit;      // hole frame, y up
-    float b = length(s);
-    float pxw = 1.0 / (unit * uDpr);      // one device pixel, in units of M
-    float t = uTime;
-
-    // Warm light spilled into the surrounding space.
-    float halo = exp(-max(0.0, b - B_SHADOW) / 3.2) * 0.10 + exp(-max(0.0, b - B_SHADOW) / 0.6) * 0.18;
-    col += vec3(1.0, 0.58, 0.30) * halo * (0.9 + 0.1 * sin(t * 0.8));
-
-    // The shadow: an exact circle, anti-aliased to a sub-pixel edge.
-    float cov = clamp(0.5 + (B_SHADOW - b) / pxw, 0.0, 1.0);
-    col *= 1.0 - cov;
-    alpha = cov;
-
-    // Disk gas, from the traced maps. The gas flows at the Keplerian rate,
-    // which shears any pattern without limit over time; two copies half a
-    // cycle apart are blended so each is reset while invisible, and the
-    // turbulence never smears into noise.
-    float E = 0.0;
-    float T = 0.0;
-    vec2 uv = vec2((s.x + HW) / (2.0 * HW), (HH - s.y) / (2.0 * HH));
-    if (uMapReady > 0.5 && uv.x > 0.0 && uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0) {
-      vec4 m = texture(uMap, uv);
-      float base = m.x;
-      if (base > 0.0005) {
-        float rr = max(m.y, R_IN);
-        float phi = atan(m.w, m.z);
-        float omega = 2.4 / pow(rr, 1.5);
-        float ph = fract(t / FLOW);
-        float tA = ph * FLOW, tB = fract(ph + 0.5) * FLOW;
-        float wA = 1.0 - abs(2.0 * ph - 1.0);
-        vec2 pa = vec2(cos(phi - omega * tA), sin(phi - omega * tA)) * rr;
-        vec2 pb = vec2(cos(phi - omega * tB), sin(phi - omega * tB)) * rr;
-        float na = fbm(pa * 1.25 + 3.0), nb = fbm(pb * 1.25 + 3.0);
-        float n = mix(nb, na, wA);
-        // streaks along the orbit, broken up by the turbulence
-        float streak = 0.72 + 0.28 * sin(rr * 10.0 + n * 6.0);
-        float turb = (0.25 + 1.45 * n) * streak;
-        // two hot spots riding the flow
-        float sa = max(0.0, cos(phi - 1.9 * omega * tA)), sb = max(0.0, cos(phi - 1.9 * omega * tB));
-        float spot = 0.5 * pow(mix(sb, sa, wA), 14.0);
-        E = base * turb * (1.0 + spot);
-        // Temperature: hotter inward, and Doppler-shifted, so the side
-        // coming toward us is bluer as well as brighter.
-        float dz = -cos(TILT) * cos(phi);
-        float beta = 0.5 * sqrt(R_IN / rr);
-        float dopp = 1.0 / (1.0 - beta * dz);
-        T = clamp(pow(R_IN / rr, 0.8) * 0.78 * dopp + 0.12 * n, 0.0, 1.0);
-      }
-    }
-
-    // Photon ring: light wrapped round the hole piles up at the critical
-    // curve. Analytic, thin, brighter on the approaching side, shimmering.
-    float dR = b - B_SHADOW;
-    float ring = 0.0;
-    if (dR > -pxw && dR < 1.2) {
-      float az = atan(s.y, s.x);
-      ring = 1.7 * exp(-max(dR, 0.0) / 0.055) * (1.0 - 0.45 * cos(az));
-      ring *= 0.82 + 0.18 * sin(3.0 * az - 2.77 * t);
-      ring *= smoothstep(-pxw, pxw, dR); // starts at the shadow edge
-    }
-
-    float v = 1.0 - exp(-(E + ring));
-    vec3 gas = gasTint(max(T, ring > 0.01 ? 0.75 : 0.0)) * (0.85 + 0.6 * v);
-    col = col * (1.0 - v) + gas * v;
-    alpha = alpha * (1.0 - v) + v;
-
-    // Bloom: a soft glow off the brightest gas, cheap and analytic.
-    float bloom = E * 0.12 + ring * 0.05;
-    col += gasTint(0.62) * bloom;
-  }
+  if (uHole > 0.5) shadeHole(d, R, uDpr, uTime, col, alpha);
 
   frag = vec4(col, alpha);
 }
