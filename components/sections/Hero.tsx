@@ -6,12 +6,15 @@ import { useEditor } from "@/components/providers/EditorProvider";
 import { EditButton } from "@/components/ui/EditControls";
 import ResumeMenu from "@/components/ui/ResumeMenu";
 import { fadeUp, stagger } from "@/lib/motion";
+import HolidayHat from "@/components/holiday/HolidayHat";
+import { useHoliday } from "@/lib/holidays";
 import { PaperCloudBank } from "@/components/paper/Paper";
 
 export default function Hero() {
   const { content } = useContent();
   const { editMode, openEditor } = useEditor();
   const { personal } = content;
+  const holiday = useHoliday();
 
   return (
     <section
@@ -51,9 +54,11 @@ export default function Hero() {
 
         <motion.h1
           variants={fadeUp}
-          className="font-display mt-4 text-5xl font-extrabold leading-[1.05] sm:text-7xl"
+          // A holiday hat needs headroom above the first letter.
+          className={`font-display relative ${holiday ? "mt-9 sm:mt-12" : "mt-4"} text-5xl font-extrabold leading-[1.05] sm:text-7xl`}
         >
           <span className="gradient-text hero-name">{personal.name}</span>
+          <HolidayHat />
         </motion.h1>
 
         <motion.p

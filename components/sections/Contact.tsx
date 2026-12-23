@@ -1,12 +1,19 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { motion } from "framer-motion";
 import { useContent } from "@/components/providers/ContentProvider";
 import { fadeUp } from "@/lib/motion";
 import ResumeMenu from "@/components/ui/ResumeMenu";
 import { OCEAN, PaperWaves } from "@/components/paper/Paper";
 
+// The page is built once and read for months, so the year has to come from the
+// visitor's clock; left out until then, or it would clash with the built page.
+const never = () => () => {};
+const useYear = () => useSyncExternalStore(never, () => new Date().getFullYear(), () => null);
+
 export default function Contact() {
+  const year = useYear();
   const { content } = useContent();
   const { personal } = content;
 
@@ -41,7 +48,7 @@ export default function Contact() {
           <ResumeMenu className="px-6 py-3" />
         </div>
         <p className="mt-16 text-xs text-ink-dim">
-          © {new Date().getFullYear()} {personal.name} · Built with Next.js,
+          © {year} {personal.name} · Built with Next.js,
           Tailwind & Framer Motion
         </p>
         {/* Which build this is, to tell at a glance whether a deploy is live. */}
