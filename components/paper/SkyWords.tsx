@@ -54,7 +54,9 @@ function useSectionRange() {
     };
     measure();
     const ro = new ResizeObserver(measure);
-    ro.observe(document.body);
+    // <main> rather than <body>, which has no box to observe (globals.css).
+    const main = document.querySelector("main");
+    if (main) ro.observe(main);
     window.addEventListener("resize", measure);
     return () => {
       ro.disconnect();

@@ -47,7 +47,7 @@ export default function RootLayout({
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
         <script src="/theme-init.js" />
       </head>
-      <body suppressHydrationWarning className="min-h-full flex flex-col">
+      <body suppressHydrationWarning>
         {children}
         {/* Cookieless page-view analytics. Only sends anything from a Vercel
             production deployment, so local development stays silent. */}

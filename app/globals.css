@@ -63,6 +63,7 @@ html.light {
 
 html {
   scroll-behavior: smooth;
+  background: var(--color-canvas);
   /* Tells the browser which theme is showing, so form controls and scrollbars
      match and Android's automatic dark mode leaves the page alone. */
   color-scheme: dark;
@@ -72,13 +73,13 @@ html.light {
 }
 
 body {
-  background: var(--color-canvas);
+  /* No box of its own. Smooth-scroll browser extensions bounce the page at its
+     ends by animating a transform on <body>, and while that runs every fixed
+     layer attaches to the page instead of the screen: the header vanishes and
+     the sky goes with it. An element without a box cannot be transformed. */
+  display: contents;
   color: var(--color-ink);
   font-family: var(--font-sans), system-ui, sans-serif;
-  /* Smooth-scroll browser extensions bounce the page at its ends by moving
-     <body>. A transform there makes every fixed layer attach to the page
-     instead of the screen: the header vanishes and the sky stretches. */
-  transform: none !important;
 }
 
 .font-display {
