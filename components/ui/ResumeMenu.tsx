@@ -4,6 +4,11 @@ import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useContent } from "@/components/providers/ContentProvider";
 
+// Menu size in pixels, enough to tell whether it fits before it is drawn.
+const MENU_FRAME = 50;
+const MENU_ITEM = 37;
+const MENU_GAP = 8;
+
 // "Download resume" button that lets the visitor pick the version for the
 // role they are hiring for. It follows the WAI-ARIA menu button pattern:
 // the button toggles the menu, arrow keys move between options, Escape or a
@@ -14,6 +19,7 @@ export default function ResumeMenu({ className = "" }: { className?: string }) {
   // `resumes` field; fall back to an empty list instead of crashing.
   const resumes = content.personal.resumes ?? [];
   const [open, setOpen] = useState(false);
+  const [place, setPlace] = useState({ up: false, room: 0 });
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const itemRefs = useRef<(HTMLAnchorElement | null)[]>([]);
@@ -32,8 +38,25 @@ export default function ResumeMenu({ className = "" }: { className?: string }) {
   // Move focus into the menu when it opens, so keyboard users land on the
   // first option.
   useEffect(() => {
-    if (open) itemRefs.current[0]?.focus();
+    if (open) itemRefs.current[0]?.focus({ preventScroll: true });
   }, [open]);
+
+  // Opens upward when the menu would run past the bottom of the screen or of
+  // its section, which clips whatever sticks out. If neither side has room for
+  // all of it, it takes the larger one and scrolls.
+  const openMenu = () => {
+    const button = buttonRef.current?.getBoundingClientRect();
+    if (!button) return;
+    const header = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+    const section = rootRef.current?.closest("section")?.getBoundingClientRect();
+    const floor = Math.min(window.innerHeight, section?.bottom ?? Infinity);
+    const ceiling = Math.max(0, header, section?.top ?? 0);
+    const below = floor - button.bottom - MENU_GAP * 2;
+    const above = button.top - ceiling - MENU_GAP * 2;
+    const up = below < MENU_FRAME + MENU_ITEM * resumes.length && above > below;
+    setPlace({ up, room: up ? above : below });
+    setOpen(true);
+  };
 
   const close = () => {
     setOpen(false);
@@ -67,11 +90,11 @@ export default function ResumeMenu({ className = "" }: { className?: string }) {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={menuId}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => (open ? setOpen(false) : openMenu())}
         onKeyDown={(e) => {
           if (e.key === "ArrowDown" && !open) {
             e.preventDefault();
-            setOpen(true);
+            openMenu();
           }
         }}
         className={`press inline-flex cursor-pointer items-center gap-2 rounded-lg border border-line text-sm font-semibold text-ink transition hover:border-teal-400/50 hover-veil ${className}`}
@@ -93,11 +116,12 @@ export default function ResumeMenu({ className = "" }: { className?: string }) {
             role="menu"
             aria-label="Choose a resume by role"
             onKeyDown={onMenuKeyDown}
-            initial={{ opacity: 0, y: -6 }}
+            initial={{ opacity: 0, y: place.up ? 6 : -6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
+            exit={{ opacity: 0, y: place.up ? 6 : -6 }}
             transition={{ duration: 0.15 }}
-            className="absolute left-0 z-30 mt-2 min-w-full w-max max-w-[calc(100vw-2rem)] overflow-hidden rounded-lg border border-line bg-card p-1 text-left shadow-xl shadow-black/20"
+            style={{ maxHeight: Math.max(place.room, 120) }}
+            className={`absolute left-0 z-30 ${place.up ? "bottom-full mb-2" : "mt-2"} min-w-full w-max max-w-[calc(100vw-2rem)] overflow-x-hidden overflow-y-auto rounded-lg border border-line bg-card p-1 text-left shadow-xl shadow-black/20`}
           >
             <p className="px-3 pt-2 pb-1 font-mono text-[0.7rem] uppercase tracking-[0.2em] text-ink-dim">
               Choose a role

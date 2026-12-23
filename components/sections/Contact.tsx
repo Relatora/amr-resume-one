@@ -18,7 +18,7 @@ export default function Contact() {
         initial="hidden"
         whileInView="show"
         viewport={{ once: true, margin: "-80px" }}
-        className="relative mx-auto max-w-3xl px-4 text-center sm:px-6"
+        className="relative z-20 mx-auto max-w-3xl px-4 text-center sm:px-6"
       >
         <p className="font-mono text-xs uppercase tracking-[0.3em] text-accent-teal">
           Contact
