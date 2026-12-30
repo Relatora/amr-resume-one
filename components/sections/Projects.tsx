@@ -16,6 +16,7 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import { EditButton } from "@/components/ui/EditControls";
 import { accentAt } from "@/components/intro/transitions";
 import TourLink from "@/components/ui/TourLink";
+import ArchitectureButton from "@/components/architecture/ArchitectureButton";
 import { useTilt } from "@/components/ui/useTilt";
 import { useHydrated } from "@/lib/useHydrated";
 
@@ -261,6 +262,12 @@ function ProjectCard({
                 Watch the demo
               </a>
             )}
+            <ArchitectureButton
+              id={project.id}
+              name={project.name}
+              accent={accent}
+              className="press hover-veil cursor-pointer rounded-full border border-line px-5 py-2.5 text-sm font-semibold transition"
+            />
           </div>
         </div>
       </motion.article>

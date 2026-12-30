@@ -399,3 +399,191 @@ html.light .hero-name {
   filter: drop-shadow(0 0.03em 0.05em rgba(0, 0, 0, 0.45));
   animation: hat-drop 1.15s 0.35s cubic-bezier(0.5, 0, 0.9, 0.6) backwards;
 }
+
+/* Architecture diagrams (components/architecture). --accent is the project's. */
+.architecture {
+  /* The accent is picked for dark backgrounds; as text or a line on white it
+     needs more ink in it. */
+  --accent-ink: var(--accent);
+}
+html.light .architecture {
+  --accent-ink: color-mix(in oklab, var(--accent) 52%, #0b1a2a);
+}
+html.light .architecture-part:not([data-guard]) {
+  background: var(--color-card);
+}
+.architecture-zone {
+  border: 2px solid color-mix(in oklab, var(--accent-ink) 38%, var(--color-line));
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklab, var(--accent) 11%, var(--color-canvas)),
+    color-mix(in oklab, var(--accent) 3%, var(--color-canvas)) 70%
+  );
+}
+.architecture-zone[data-outside] {
+  border: 2px dashed var(--color-line);
+  background: none;
+}
+.architecture-link,
+.architecture-link-past,
+.architecture-link-lit {
+  fill: none;
+  stroke-width: 1.75;
+  stroke: color-mix(in oklab, var(--color-ink-dim) 55%, var(--color-canvas));
+  transition: none; /* a new size applies at once */
+}
+.architecture-link-past {
+  stroke: var(--accent-ink);
+  stroke-width: 2.5;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.architecture-link-past[data-on] {
+  opacity: 0.5;
+}
+.architecture-link-lit {
+  stroke: var(--accent-ink);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+/* A check passing: one ring spreads out as the packet goes through. */
+.architecture-ripple {
+  position: absolute;
+  inset: -2px;
+  border: 2px solid var(--accent-ink);
+  opacity: 0;
+  pointer-events: none;
+}
+.architecture-part {
+  border: 1.5px solid color-mix(in oklab, var(--color-ink) 14%, var(--color-card));
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--color-ink) 6%, var(--color-card)),
+    var(--color-card)
+  );
+  box-shadow: 0 10px 24px -14px rgba(2, 6, 23, 0.55);
+  transition:
+    border-color 0.3s ease,
+    opacity 0.3s ease;
+}
+.architecture-part[data-guard] {
+  border-color: var(--accent-ink);
+  background: color-mix(in oklab, var(--accent) 20%, var(--color-card));
+}
+.architecture-part[data-on] {
+  border-color: var(--accent-ink);
+}
+[data-picked] .architecture-part:not([data-on]) {
+  opacity: 0.4;
+}
+.architecture-check {
+  color: var(--accent-ink);
+  background: var(--color-canvas);
+  border: 1.5px solid var(--accent-ink);
+}
+.architecture-gate[data-on] .architecture-check,
+.architecture-protection[aria-pressed="true"] .architecture-check {
+  color: var(--color-canvas);
+  background: var(--accent-ink);
+}
+.architecture-protection:hover,
+.architecture-protection[aria-pressed="true"] {
+  background: color-mix(in oklab, var(--color-ink) 6%, transparent);
+}
+.architecture-route[aria-pressed="true"] {
+  color: var(--color-canvas);
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+}
+.architecture-play {
+  color: #06101c;
+  background: var(--accent);
+}
+.architecture-packet {
+  color: #06101c;
+  background: var(--accent);
+  box-shadow:
+    0 0 0 3px var(--color-canvas),
+    0 8px 24px -6px color-mix(in oklab, var(--accent) 70%, transparent);
+}
+.architecture-packet[data-refused] {
+  color: #fff;
+  background: #be123c;
+}
+.architecture button:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .architecture[open] {
+    animation: architecture-open 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .architecture-part {
+    animation: architecture-arrive 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .architecture-link-lit:not([data-still]) {
+    stroke-dasharray: 1 1;
+    /* Matches the packet's travel in ArchitectureDialog.tsx. */
+    animation: architecture-draw 1.3s cubic-bezier(0.5, 0, 0.2, 1) both;
+  }
+  .architecture-link-lit[data-back] {
+    --architecture-from: -1;
+  }
+  .architecture-ripple {
+    animation: architecture-ripple 0.9s ease-out 0.5s;
+  }
+  .architecture-ripple[data-late] {
+    animation-delay: 1.1s;
+  }
+  .architecture-packet[data-changed] {
+    animation: architecture-change 0.35s ease;
+  }
+  .architecture-packet[data-refused] {
+    animation: architecture-refuse 0.45s ease;
+  }
+}
+@keyframes architecture-open {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@keyframes architecture-arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+}
+@keyframes architecture-draw {
+  from {
+    stroke-dashoffset: var(--architecture-from, 1);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes architecture-ripple {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+@keyframes architecture-change {
+  from {
+    transform: scaleY(0.2);
+  }
+}
+@keyframes architecture-refuse {
+  20%,
+  60% {
+    transform: translateX(-7px);
+  }
+  40%,
+  80% {
+    transform: translateX(7px);
+  }
+}

@@ -1,0 +1,111 @@
+import type { Architecture } from "./types";
+
+const truckroll: Architecture = {
+  summary:
+    "Everyone comes in through one API, and one rule decides what each of them can see. The AI model sits behind its own wall.",
+  zones: [
+    { name: "Outside", along: [0, 0], across: [0, 2], outside: true },
+    { name: "API", along: [1, 2], across: [0, 2] },
+    { name: "Data", along: [3, 4], across: [0, 1] },
+    { name: "AI", along: [3, 4], across: [2, 2] },
+  ],
+  parts: [
+    { id: "office", name: "Office app", note: "Next.js", along: 0, across: 0 },
+    { id: "phone", name: "Field app", note: "Works offline", along: 0, across: 1 },
+    { id: "client", name: "AI client", note: "Claude", along: 0, across: 2 },
+    { id: "web", name: "Web API", note: "ASP.NET Core", along: 1, across: 0 },
+    { id: "field", name: "Field API", note: "Technicians", along: 1, across: 1 },
+    { id: "mcp", name: "MCP server", note: "Seven tools", along: 1, across: 2 },
+    { id: "hub", name: "Live board", note: "SignalR", along: 2, across: 0 },
+    { id: "scope", name: "Access rule", note: "Who sees what", along: 2, across: 1, guard: "rule" },
+    { id: "mask", name: "Masking", note: "Before any AI", along: 2, across: 2, guard: "mask" },
+    { id: "mysql", name: "MySQL", note: "Records", along: 3, across: 0 },
+    { id: "redis", name: "Redis", note: "Hybrid search", along: 3, across: 1 },
+    { id: "kafka", name: "Kafka", note: "Job events", along: 4, across: 0 },
+    { id: "sync", name: "Search sync", note: "Masks first", along: 4, across: 1 },
+    { id: "model", name: "Ollama", note: "Runs locally", along: 3.5, across: 2 },
+  ],
+  links: [
+    { id: "office-web", from: "office", to: "web", gate: "key" },
+    { id: "phone-field", from: "phone", to: "field", gate: "key" },
+    { id: "client-mcp", from: "client", to: "mcp", gate: "key" },
+    { id: "web-scope", from: "web", to: "scope" },
+    { id: "field-scope", from: "field", to: "scope" },
+    { id: "mcp-scope", from: "mcp", to: "scope" },
+    { id: "scope-mask", from: "scope", to: "mask" },
+    { id: "scope-mysql", from: "scope", to: "mysql" },
+    { id: "scope-redis", from: "scope", to: "redis" },
+    { id: "mask-model", from: "mask", to: "model" },
+    { id: "mysql-kafka", from: "mysql", to: "kafka" },
+    { id: "kafka-sync", from: "kafka", to: "sync" },
+    { id: "sync-redis", from: "sync", to: "redis" },
+    { id: "kafka-hub", from: "kafka", to: "hub", around: true },
+    { id: "hub-office", from: "hub", to: "office", around: true, gate: "key" },
+  ],
+  routes: [
+    {
+      id: "ask",
+      name: "Ask a question",
+      steps: [
+        { link: "office-web", carry: "What's at 14 Maple St?", say: "A dispatcher in Guelph asks what's installed at a house. Their sign-in is checked at the door." },
+        { link: "web-scope", carry: "Dispatcher, Guelph", say: "One rule works out what this person may see: Guelph's records and company-wide documents." },
+        { link: "scope-redis", carry: "Search Guelph only", say: "The search carries that limit with it, so another branch's records can't come back." },
+        { link: "scope-redis", back: true, carry: "Matching passages", say: "The best passages return. Phone numbers and emails were masked before they were ever indexed." },
+        { link: "scope-mask", carry: "Question + sources", say: "By now any phone number or email in the question is masked too. The sources are numbered so the answer can cite them." },
+        { link: "mask-model", carry: "Masked text only", say: "Only then does the model see anything. By default it runs on the same machine, so nothing leaves it. Claude is one setting away." },
+        { link: "mask-model", back: true, carry: "Answer [1] [2]", say: "The model writes an answer with a numbered source behind each claim." },
+        { link: "scope-mask", back: true, carry: "Answer [1] [2]", say: "The answer starts streaming back as it's written." },
+        { link: "web-scope", back: true, carry: "Answer [1] [2]", say: "It travels back the way it came." },
+        { link: "office-web", back: true, carry: "Answer + sources", say: "The dispatcher reads the answer and can open every source it used." },
+      ],
+    },
+    {
+      id: "call",
+      name: "Turn a call into a job",
+      steps: [
+        { link: "office-web", carry: "Call transcript", say: "Someone in the office opens a phone call to turn it into a job." },
+        { link: "web-scope", carry: "Call to Guelph", say: "The access rule confirms the call belongs to their branch." },
+        { link: "scope-mask", carry: "519-555-0143", becomes: "[phone 1]", say: "Phone numbers and emails are swapped for placeholders. The originals stay in the API." },
+        { link: "mask-model", carry: "[phone 1]", say: "The model reads the call without ever seeing the caller's number." },
+        { link: "mask-model", back: true, carry: "Suggested job", becomes: "Checked", say: "The reading comes back as data and is checked. A bad one is sent back once with the problems named." },
+        { link: "scope-mask", back: true, carry: "Matched customer", say: "Code finds the customer, not the model. A gas smell is always an emergency, whatever the model says." },
+        { link: "web-scope", back: true, carry: "Draft job", say: "The result is a draft." },
+        { link: "office-web", back: true, carry: "Approve?", say: "Nothing is booked until a person approves it." },
+      ],
+    },
+    {
+      id: "refused",
+      name: "Reach for another branch",
+      steps: [
+        { link: "client-mcp", carry: "Add a note to job 412", say: "An AI client tries to add a note to a job in another branch. Its token is looked up on every request." },
+        { link: "mcp-scope", carry: "Job 412", becomes: "No job 412 that you can see", refused: true, say: "Refused. A token can do no more than its owner, and the reply is the same as for a job that doesn't exist." },
+      ],
+    },
+    {
+      id: "change",
+      name: "Move a job",
+      steps: [
+        { link: "office-web", carry: "Assign to Nadia", say: "A dispatcher drags a job onto a technician." },
+        { link: "web-scope", carry: "May they dispatch?", say: "Their role has to allow dispatching, and the technician needs the right licence." },
+        { link: "scope-mysql", carry: "Job + event", say: "The change and its event are saved together, so neither can exist without the other." },
+        { link: "mysql-kafka", carry: "job.assigned", say: "Once saved, the event goes out to everything that listens." },
+        { link: "kafka-hub", carry: "Job number, status", say: "The event carries the job, not the customer's details." },
+        { link: "hub-office", carry: "Board updated", say: "Every open board in that branch moves. Other branches hear nothing." },
+        { link: "kafka-sync", carry: "Job changed", say: "The same event tells the search index to catch up." },
+        { link: "sync-redis", carry: "Masked passages", say: "Contact details are masked before the job is indexed again." },
+      ],
+    },
+  ],
+  protections: [
+    { id: "signin", kind: "key", name: "Office sign-in", at: ["office-web", "hub-office"], detail: "A cookie that scripts can't read and other sites can't post with. Five wrong passwords lock the account for five minutes, and a changed account loses its session within a minute." },
+    { id: "tokens", kind: "key", name: "Personal tokens", at: ["phone-field", "client-mcp"], detail: "Shown once and stored only as a hash. Revoking one works on its very next call. A browser cookie can't open the AI tools, and a token can't open the office API." },
+    { id: "scope", kind: "rule", name: "One access rule", at: ["scope"], detail: "Every read is limited by role and branch in one place. A test fails the build if feature code reads customer data without it." },
+    { id: "mask", kind: "mask", name: "Contact details masked", at: ["mask", "sync"], detail: "Phone numbers and emails are masked before text is indexed or sent to a model, local or not." },
+    { id: "inject", kind: "code", name: "Sources can't give orders", at: ["mask-model", "mask"], detail: "Source text is encoded inside its own numbered block, so a note can't close the block and pose as an instruction." },
+    { id: "people", kind: "person", name: "People decide", at: ["office", "client"], detail: "Plain code ranks technicians and the model only explains. A person assigns and approves. AI clients can add a labelled draft note and change nothing else." },
+  ],
+  limits:
+    "It runs on one machine today. Names and addresses aren't masked, and there's no screen yet that lists what a token did.",
+};
+
+export default truckroll;
