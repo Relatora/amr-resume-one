@@ -11,7 +11,7 @@ export interface Holiday {
   id: HolidayId;
   greeting: string[]; // one entry per line where the lines are stacked
   native?: string; // the same in its own script
-  year: number; // the year being celebrated: on 31 December, the next one
+  year: number; // the year being celebrated; a preview late in the year shows the next one
   day: string; // e.g. "2026-12-25", so each day greets once per visit
 }
 
@@ -52,18 +52,17 @@ export function islamicDate(now: Date): { month: number; day: number } | null {
     return null;
   }
 }
-// The first three days from `day` of an Islamic month.
+// One day of the Islamic calendar.
 const islamic = (month: number, day: number) => (_m: number, _d: number, _y: number, now: Date) => {
   const at = islamicDate(now);
-  return !!at && at.month === month && at.day >= day && at.day < day + 3;
+  return !!at && at.month === month && at.day === day;
 };
 
-// Where two meet, the first in the list wins.
+// Each greeting is for the day itself only. Where two meet, the first in the
+// list wins.
 const RULES: Record<HolidayId, (month: number, date: number, year: number, now: Date) => boolean> = {
-  // Christmas Eve and Christmas Day.
-  christmas: (m, d) => m === 11 && (d === 24 || d === 25),
-  // New Year's Eve and New Year's Day.
-  newyear: (m, d) => (m === 11 && d === 31) || (m === 0 && d === 1),
+  christmas: (m, d) => m === 11 && d === 25,
+  newyear: (m, d) => m === 0 && d === 1,
   // Canada: the second Monday of October. For the American one as well, add
   // || (m === 10 && d === nthWeekday(y, 10, 4, 4)).
   thanksgiving: (m, d, y) => m === 9 && d === nthWeekday(y, 9, 1, 2),
