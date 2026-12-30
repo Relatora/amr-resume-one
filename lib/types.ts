@@ -62,6 +62,8 @@ export interface ProjectEntry {
   tags: string[];
   repo: string;
   live: string;
+  // Optional link to a hosted guided demo. Opened with ?theme=light or ?theme=dark.
+  tour?: string;
   // Optional link to a video walkthrough.
   video?: string;
   image: string;

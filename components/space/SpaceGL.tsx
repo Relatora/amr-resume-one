@@ -5,7 +5,7 @@ import { compile } from "./gl";
 import { GAS_FRAG, SKY_FRAG, VERT } from "./shaders";
 import { mapSize, traceDisk } from "./gargantua";
 import { SPACE_FEATURES as F } from "./flags";
-import { COMPACT_WIDTH, arrivingHole, introIsOpen, placeHole } from "./placement";
+import { COMPACT_WIDTH, arrivingHole, introIsOpen, watchHole } from "./placement";
 
 // The dark theme's sky on the GPU: stars, the Milky Way, nebula gas and the
 // black hole in one WebGL2 scene, so the hole can lens everything behind
@@ -72,7 +72,9 @@ export default function SpaceGL({ onFail }: { onFail: () => void }) {
     // ---- sizing ------------------------------------------------------------
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let quality = 1; // drops on slow GPUs, see the frame timer below
-    let cssW = 0, cssH = 0, dpr = 1, gasW = 0, gasH = 0;
+    let cssW = canvas.clientWidth || window.innerWidth;
+    let cssH = canvas.clientHeight || window.innerHeight;
+    let dpr = 1, gasW = 0, gasH = 0;
     const resize = () => {
       cssW = canvas.clientWidth || window.innerWidth;
       cssH = canvas.clientHeight || window.innerHeight;
@@ -86,7 +88,7 @@ export default function SpaceGL({ onFail }: { onFail: () => void }) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, gasFbo);
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, gasTex, 0);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      requestTrace();
+      hole.measure();
       fade();
       if (reduced) draw(0);
     };
@@ -117,7 +119,7 @@ export default function SpaceGL({ onFail }: { onFail: () => void }) {
       worker = null; // no worker support: trace on the main thread, small
     }
     const requestTrace = () => {
-      const R = placeHole(cssW, cssH).r;
+      const R = hole.rest().r;
       if (tracedFor && R < tracedFor * 1.3 && R > tracedFor * 0.6) return;
       tracedFor = R;
       const quick = mapSize(R, 0.6);
@@ -149,6 +151,16 @@ export default function SpaceGL({ onFail }: { onFail: () => void }) {
       if (reduced) draw(0);
     };
 
+    // ---- the hole's place --------------------------------------------------
+    let step = 0; // seconds since the last drawn frame
+    const hole = watchHole(
+      () => ({ w: cssW, h: cssH }),
+      () => {
+        requestTrace(); // only if its size changed enough to matter
+        if (reduced) draw(0);
+      },
+    );
+
     // ---- drawing -----------------------------------------------------------
     const isLight = () => document.documentElement.classList.contains("light");
     const draw = (t: number) => {
@@ -159,6 +171,7 @@ export default function SpaceGL({ onFail }: { onFail: () => void }) {
         const dy = scrollY - lastY;
         const dt = lastT < 0 ? 0 : Math.min(0.05, Math.max(0, t - lastT)); // no jump after a hidden tab
         lastT = t;
+        step = dt;
         // Set off once the intro is gone and the disk is traced, or after a
         // few seconds without the disk if the trace is slow.
         if (!introIsOpen()) {
@@ -195,8 +208,8 @@ export default function SpaceGL({ onFail }: { onFail: () => void }) {
       gl.uniform1f(sky.u("uVel"), reduced ? 0 : vel);
       gl.uniform1f(sky.u("uTravel"), travel);
       gl.uniform1f(sky.u("uRoll"), roll);
-      const hole = reduced ? placeHole(cssW, cssH) : arrivingHole(cssW, cssH, arrival);
-      gl.uniform3f(sky.u("uBH"), hole.x, hole.y, hole.r);
+      const at = reduced ? hole.rest() : arrivingHole(hole.glide(step), cssW, cssH, arrival);
+      gl.uniform3f(sky.u("uBH"), at.x, at.y, at.r);
       gl.uniform1f(sky.u("uStars"), F.stars ? 1 : 0);
       gl.uniform1f(sky.u("uMilky"), F.milkyWay ? 1 : 0);
       gl.uniform1f(sky.u("uHole"), F.hole ? 1 : 0);
@@ -270,6 +283,7 @@ export default function SpaceGL({ onFail }: { onFail: () => void }) {
     return () => {
       cancelAnimationFrame(raf);
       themeObserver.disconnect();
+      hole.stop();
       canvas.removeEventListener("webglcontextlost", onLost);
       window.removeEventListener("resize", resize);
       window.removeEventListener("scroll", onScroll);

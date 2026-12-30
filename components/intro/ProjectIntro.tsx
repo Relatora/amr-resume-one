@@ -13,6 +13,7 @@ import {
   type MotionValue,
 } from "framer-motion";
 import type { ProjectEntry } from "@/lib/types";
+import TourLink from "@/components/ui/TourLink";
 import { CUTS, EXPO, FADE, accentAt } from "@/components/intro/transitions";
 
 // The intro is cut like a short ad: a cold open, one beat per project, and an
@@ -469,6 +470,11 @@ function Slide({
               </motion.span>
             ))}
             <span className="ml-auto flex gap-2">
+              {project.tour && (
+                <TourLink href={project.tour} className={spotLinkStyle}>
+                  Take the tour
+                </TourLink>
+              )}
               {project.live && <SpotLink href={project.live}>Open the app</SpotLink>}
               <SpotLink href={project.repo} github>
                 View on GitHub
@@ -564,6 +570,9 @@ function GlitchBands({ src, accent }: { src: string; accent: string }) {
   );
 }
 
+const spotLinkStyle =
+  "inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-[#04060d] transition hover:bg-white/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300";
+
 function SpotLink({
   href,
   github,
@@ -578,7 +587,7 @@ function SpotLink({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-[#04060d] transition hover:bg-white/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300"
+      className={spotLinkStyle}
     >
       {github && (
         <svg aria-hidden viewBox="0 0 16 16" className="h-3.5 w-3.5 fill-current">

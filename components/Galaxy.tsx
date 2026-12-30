@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { arrivingHole, introIsOpen, placeHole } from "@/components/space/placement";
+import { arrivingHole, introIsOpen, watchHole } from "@/components/space/placement";
 
 interface Star {
   x: number;
@@ -80,8 +80,8 @@ export default function Galaxy() {
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let width = 0;
-    let height = 0;
+    let width = canvas.clientWidth || window.innerWidth;
+    let height = canvas.clientHeight || window.innerHeight;
     let stars: Star[] = [];
     let dust: Dust[] = [];
     let moteSprites: HTMLCanvasElement[] = [];
@@ -636,11 +636,19 @@ export default function Galaxy() {
       spriteCtx.putImageData(spriteImg, 0, 0);
     };
 
-    const holeNow = () => (reduced ? placeHole(width, height) : arrivingHole(width, height, arrival));
+    const hole = watchHole(
+      () => ({ w: width, h: height }),
+      () => {
+        if (reduced) drawFrame(false, 0);
+      },
+    );
+    let step = 0; // seconds since the last drawn frame
+    let holeAt = hole.rest();
 
     const drawBlackHole = (t: number) => {
-      const { x: cx, y: cy, r } = holeNow();
-      const full = placeHole(width, height).r;
+      holeAt = reduced ? hole.rest() : arrivingHole(hole.glide(step), width, height, arrival);
+      const { x: cx, y: cy, r } = holeAt;
+      const full = hole.rest().r;
       // the sprite scales cleanly on blit, so rebuild only on large jumps
       if (!sprite || full > spriteR * 1.3 || full < spriteR * 0.5) {
         buildGargantua(full);
@@ -704,6 +712,7 @@ export default function Galaxy() {
       // clamped so a backgrounded tab returning does not teleport anything
       const dt = prevT < 0 ? 0.016 : Math.min(0.05, Math.max(0, t - prevT));
       prevT = t;
+      step = dt;
 
       // warp factor follows scroll velocity, easing back to rest
       if (animate) {
@@ -726,7 +735,7 @@ export default function Galaxy() {
       const warpCy = height * 0.45;
       const maxDist = Math.hypot(warpCx, warpCy);
       // stars vanish behind the event horizon
-      const { x: bhX, y: bhY, r: bhR } = holeNow();
+      const { x: bhX, y: bhY, r: bhR } = holeAt;
       // Parallax: a star's drawn y is offset by the scroll position scaled by
       // its depth, so near stars sweep past while the far field barely moves.
       // Everything that positions a star must go through this, or the
@@ -777,8 +786,12 @@ export default function Galaxy() {
       raf = requestAnimationFrame(loop);
     };
 
+    const onResize = () => {
+      resize();
+      hole.measure();
+    };
     resize();
-    window.addEventListener("resize", resize);
+    window.addEventListener("resize", onResize);
     window.addEventListener("scroll", onScroll, { passive: true });
 
     // Re-render the static frame on theme change when not animating.
@@ -800,7 +813,8 @@ export default function Galaxy() {
 
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener("resize", resize);
+      window.removeEventListener("resize", onResize);
+      hole.stop();
       window.removeEventListener("scroll", onScroll);
       observer.disconnect();
     };

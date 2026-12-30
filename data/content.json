@@ -384,6 +384,7 @@
       ],
       "repo": "https://github.com/Relatora/truckroll-ai",
       "live": "",
+      "tour": "https://truckroll-tour.vercel.app/dispatch",
       "video": "https://youtu.be/KDqRaqVob-4",
       "image": "/projects/truckroll-ai.webp",
       "imageAlt": "The dispatch board: technicians and jobs on a map of Guelph, with each technician's day in lanes below"

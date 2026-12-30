@@ -415,6 +415,11 @@ function ProjectsForm({ onClose }: { onClose: () => void }) {
             onChange={(live) => setAt(i, { live })}
           />
           <Field
+            label="Guided demo URL (optional)"
+            value={p.tour ?? ""}
+            onChange={(tour) => setAt(i, { tour })}
+          />
+          <Field
             label="Demo video URL (optional)"
             value={p.video ?? ""}
             onChange={(video) => setAt(i, { video })}

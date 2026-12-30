@@ -15,6 +15,7 @@ import { useEditor } from "@/components/providers/EditorProvider";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { EditButton } from "@/components/ui/EditControls";
 import { accentAt } from "@/components/intro/transitions";
+import TourLink from "@/components/ui/TourLink";
 import { useTilt } from "@/components/ui/useTilt";
 import { useHydrated } from "@/lib/useHydrated";
 
@@ -232,6 +233,14 @@ function ProjectCard({
               </svg>
               View on GitHub
             </a>
+            {project.tour && (
+              <TourLink
+                href={project.tour}
+                className="press hover-veil rounded-full border border-line px-5 py-2.5 text-sm font-semibold transition"
+              >
+                Take the guided tour
+              </TourLink>
+            )}
             {project.live && (
               <a
                 href={project.live}
