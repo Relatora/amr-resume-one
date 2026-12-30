@@ -357,22 +357,6 @@
   ],
   "projects": [
     {
-      "id": "holdfast",
-      "name": "Holdfast",
-      "tagline": "An offline emergency map that says whether you are safe, then guides you out with GPS navigation.",
-      "tags": [
-        "Flutter",
-        "GPS navigation",
-        "Android Auto",
-        "Go",
-        "PostGIS"
-      ],
-      "repo": "https://github.com/Relatora/holdfast",
-      "live": "",
-      "image": "/projects/holdfast.webp",
-      "imageAlt": "Three phone screens: a red panel warning of lead dust where you are, an amber one with the drive that leads out of it, and turn-by-turn guidance on a tilted map once you are clear"
-    },
-    {
       "id": "truckroll-ai",
       "name": "Truckroll",
       "tagline": "A field-service CRM that dispatches by the rules and answers with sources.",
@@ -407,6 +391,22 @@
       "imageAlt": "Ask Showroom answering a policy question with five cited sources"
     },
     {
+      "id": "holdfast",
+      "name": "Holdfast",
+      "tagline": "An offline emergency map that says whether you are safe, then guides you out with GPS navigation.",
+      "tags": [
+        "Flutter",
+        "GPS navigation",
+        "Android Auto",
+        "Go",
+        "PostGIS"
+      ],
+      "repo": "https://github.com/Relatora/holdfast",
+      "live": "",
+      "image": "/projects/holdfast.webp",
+      "imageAlt": "Three phone screens: a red panel warning of lead dust where you are, an amber one with the drive that leads out of it, and turn-by-turn guidance on a tilted map once you are clear"
+    },
+    {
       "id": "painter-quote",
       "name": "Painter Quote",
       "tagline": "Job photos to a priced painting quote, with the prep painters forget to charge for.",
@@ -422,21 +422,6 @@
       "imageAlt": "A painting quote on a tablet with blue tape over unfinished prices, beside a phone listing the prep to charge for"
     },
     {
-      "id": "passport-cropper",
-      "name": "Passport Cropper",
-      "tagline": "Finds, straightens and crops passport photos without uploading a thing.",
-      "tags": [
-        "React",
-        "OpenCV",
-        "MediaPipe",
-        "WebAssembly"
-      ],
-      "repo": "https://github.com/Relatora/passport-cropper",
-      "live": "https://relatora.github.io/passport-cropper/",
-      "image": "/projects/passport-cropper.webp",
-      "imageAlt": "The step-by-step guide: loose scanned photos turned into cropped passport photos"
-    },
-    {
       "id": "team-github-dashboard",
       "name": "Team GitHub Dashboard",
       "tagline": "Real engineering work across every repo, with the generated-file noise removed.",
@@ -450,6 +435,21 @@
       "live": "",
       "image": "/projects/team-github-dashboard.webp",
       "imageAlt": "The dashboard: commit KPIs, commits over time, and breakdowns by category and author"
+    },
+    {
+      "id": "passport-cropper",
+      "name": "Passport Cropper",
+      "tagline": "Finds, straightens and crops passport photos without uploading a thing.",
+      "tags": [
+        "React",
+        "OpenCV",
+        "MediaPipe",
+        "WebAssembly"
+      ],
+      "repo": "https://github.com/Relatora/passport-cropper",
+      "live": "https://relatora.github.io/passport-cropper/",
+      "image": "/projects/passport-cropper.webp",
+      "imageAlt": "The step-by-step guide: loose scanned photos turned into cropped passport photos"
     }
   ]
 }
