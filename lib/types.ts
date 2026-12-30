@@ -14,7 +14,12 @@ export interface Personal {
   // The first entry is the default for the plain /resume link.
   resumes: ResumeOption[];
   github: string;
+  // This and `availability` are optional so content saved in a browser before
+  // they existed still loads.
+  linkedin?: string;
   location: string;
+  // How and where I want to work, one line under the title.
+  availability?: string;
   summary: string;
   // Big words for the focus band under the hero. Optional so content saved
   // in a browser before the band existed still loads.
@@ -57,6 +62,8 @@ export interface ProjectEntry {
   tags: string[];
   repo: string;
   live: string;
+  // Optional link to a video walkthrough.
+  video?: string;
   image: string;
   imageAlt: string;
 }

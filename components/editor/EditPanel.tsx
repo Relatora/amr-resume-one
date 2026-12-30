@@ -128,7 +128,13 @@ function PersonalForm({ onClose }: { onClose: () => void }) {
       <Field label="Title" value={draft.title} onChange={set("title")} />
       <Field label="Email" value={draft.email} onChange={set("email")} />
       <Field label="GitHub URL" value={draft.github} onChange={set("github")} />
+      <Field label="LinkedIn URL" value={draft.linkedin ?? ""} onChange={set("linkedin")} />
       <Field label="Location" value={draft.location} onChange={set("location")} />
+      <Field
+        label="How you want to work (optional)"
+        value={draft.availability ?? ""}
+        onChange={set("availability")}
+      />
       <TextArea label="Summary" value={draft.summary} onChange={set("summary")} rows={7} />
       <StringListEditor
         label="Focus keywords (the big words under the intro)"
@@ -407,6 +413,11 @@ function ProjectsForm({ onClose }: { onClose: () => void }) {
             label="Live app URL (optional)"
             value={p.live}
             onChange={(live) => setAt(i, { live })}
+          />
+          <Field
+            label="Demo video URL (optional)"
+            value={p.video ?? ""}
+            onChange={(video) => setAt(i, { video })}
           />
           <Field
             label="Screenshot path"

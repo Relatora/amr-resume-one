@@ -31,7 +31,9 @@
       }
     ],
     "github": "https://github.com/Relatora",
+    "linkedin": "https://www.linkedin.com/in/amr-abdallah-b199194a",
     "location": "Canada",
+    "availability": "Remote across Canada, or relocating for the right role",
     "summary": "Senior Software Engineering Lead with 10+ years of hands-on engineering. I design and build systems that connect hardware, data, and people: real-time IoT telemetry on Azure, company-wide web applications behind a single authentication gateway, and a Copilot Studio agent that answers thousands of questions a month over enterprise quality and supply-chain data. I lead a team of engineers, own delivery from requirements and architecture through automated deployment, and still write production code every week.",
     "keywords": [
       "Solutions Architecture",
@@ -382,6 +384,7 @@
       ],
       "repo": "https://github.com/Relatora/truckroll-ai",
       "live": "",
+      "video": "https://youtu.be/KDqRaqVob-4",
       "image": "/projects/truckroll-ai.webp",
       "imageAlt": "The dispatch board: technicians and jobs on a map of Guelph, with each technician's day in lanes below"
     },
@@ -397,6 +400,7 @@
       ],
       "repo": "https://github.com/Relatora/showroom-ai",
       "live": "",
+      "video": "https://youtu.be/7SrWngzkabE",
       "image": "/projects/showroom-ai.webp",
       "imageAlt": "Ask Showroom answering a policy question with five cited sources"
     },

@@ -3,6 +3,7 @@ import { Anton, Geist, Geist_Mono, Sora } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import content from "@/data/content.json";
+import { SITE_DESCRIPTION, SITE_URL } from "@/lib/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -22,9 +23,23 @@ const sora = Sora({
 // Compact poster face for the keywords written across the sky.
 const anton = Anton({ variable: "--font-anton", subsets: ["latin"], weight: ["400"] });
 
+const title = `${content.personal.name} - ${content.personal.title}`;
+
+// The preview picture is app/opengraph-image.jpg, which Next.js links by itself.
 export const metadata: Metadata = {
-  title: `${content.personal.name} - ${content.personal.title}`,
-  description: content.personal.summary,
+  metadataBase: new URL(SITE_URL),
+  title,
+  description: SITE_DESCRIPTION,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "profile",
+    url: "/",
+    siteName: content.personal.name,
+    locale: "en_CA",
+    title,
+    description: SITE_DESCRIPTION,
+  },
+  twitter: { card: "summary_large_image", title, description: SITE_DESCRIPTION },
 };
 
 export default function RootLayout({

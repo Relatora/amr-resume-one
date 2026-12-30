@@ -9,6 +9,7 @@ import { fadeUp, stagger } from "@/lib/motion";
 import HolidayHat from "@/components/holiday/HolidayHat";
 import { useHoliday } from "@/lib/holidays";
 import { PaperCloudBank } from "@/components/paper/Paper";
+import { LinkedInIcon } from "@/components/ui/BrandIcons";
 
 export default function Hero() {
   const { content } = useContent();
@@ -68,6 +69,12 @@ export default function Hero() {
           {personal.title}
         </motion.p>
 
+        {personal.availability && (
+          <motion.p variants={fadeUp} className="mt-3 text-base font-medium text-accent-teal">
+            {personal.availability}
+          </motion.p>
+        )}
+
         <motion.p
           variants={fadeUp}
           className="mt-8 max-w-2xl text-base leading-relaxed text-ink-dim sm:text-lg"
@@ -83,6 +90,17 @@ export default function Hero() {
             Get in touch
           </a>
           <ResumeMenu className="px-5 py-3" />
+          {personal.linkedin && (
+            <a
+              href={personal.linkedin}
+              target="_blank"
+              rel="noreferrer"
+              className="press inline-flex items-center gap-2 rounded-lg border border-line px-5 py-3 text-sm font-semibold text-ink transition hover:border-teal-400/50 hover-veil"
+            >
+              <LinkedInIcon />
+              LinkedIn
+            </a>
+          )}
           {personal.github && (
             <a
               href={personal.github}

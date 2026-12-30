@@ -242,6 +242,16 @@ function ProjectCard({
                 Open the app
               </a>
             )}
+            {project.video && (
+              <a
+                href={project.video}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="press hover-veil rounded-full border border-line px-5 py-2.5 text-sm font-semibold transition"
+              >
+                Watch the demo
+              </a>
+            )}
           </div>
         </div>
       </motion.article>

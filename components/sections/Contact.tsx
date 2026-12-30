@@ -6,6 +6,7 @@ import { useContent } from "@/components/providers/ContentProvider";
 import { fadeUp } from "@/lib/motion";
 import ResumeMenu from "@/components/ui/ResumeMenu";
 import { OCEAN, PaperWaves } from "@/components/paper/Paper";
+import { LinkedInIcon } from "@/components/ui/BrandIcons";
 
 // The page is built once and read for months, so the year has to come from the
 // visitor's clock; left out until then, or it would clash with the built page.
@@ -46,6 +47,17 @@ export default function Contact() {
             {personal.email}
           </a>
           <ResumeMenu className="px-6 py-3" />
+          {personal.linkedin && (
+            <a
+              href={personal.linkedin}
+              target="_blank"
+              rel="noreferrer"
+              className="press inline-flex items-center gap-2 rounded-lg border border-line px-6 py-3 text-sm font-semibold text-ink transition hover:border-teal-400/50 hover-veil"
+            >
+              <LinkedInIcon />
+              LinkedIn
+            </a>
+          )}
         </div>
         <p className="mt-16 text-xs text-ink-dim">
           © {year} {personal.name} · Built with Next.js,
