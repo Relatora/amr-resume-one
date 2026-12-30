@@ -401,6 +401,7 @@
       ],
       "repo": "https://github.com/Relatora/showroom-ai",
       "live": "",
+      "tour": "https://showroom-ai-tour.vercel.app/leads",
       "video": "https://youtu.be/7SrWngzkabE",
       "image": "/projects/showroom-ai.webp",
       "imageAlt": "Ask Showroom answering a policy question with five cited sources"
